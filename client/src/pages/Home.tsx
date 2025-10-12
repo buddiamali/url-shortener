@@ -1,33 +1,60 @@
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import URLShortenerForm from "@/components/URLShortenerForm";
 import ShortenedURLDisplay from "@/components/ShortenedURLDisplay";
 import RecentURLsList, { type ShortenedURL } from "@/components/RecentURLsList";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+
+interface ShortenResponse {
+  shortCode: string;
+  shortUrl: string;
+  originalUrl: string;
+}
 
 export default function Home() {
   const [currentShortened, setCurrentShortened] = useState<{ shortUrl: string; originalUrl: string } | null>(null);
   const [recentUrls, setRecentUrls] = useState<ShortenedURL[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
 
-  const handleShorten = async (url: string) => {
-    setIsLoading(true);
-    
-    // Simulate API call
-    setTimeout(() => {
-      const shortCode = Math.random().toString(36).substring(2, 8);
-      const shortUrl = `${window.location.origin}/${shortCode}`;
-      
+  const shortenMutation = useMutation({
+    mutationFn: async (originalUrl: string) => {
+      const response = await apiRequest("POST", "/api/shorten", { originalUrl });
+      const data: ShortenResponse = await response.json();
+      return data;
+    },
+    onSuccess: (data) => {
+      setCurrentShortened({
+        shortUrl: data.shortUrl,
+        originalUrl: data.originalUrl,
+      });
+
       const newUrl: ShortenedURL = {
-        id: shortCode,
-        shortUrl,
-        originalUrl: url,
+        id: data.shortCode,
+        shortUrl: data.shortUrl,
+        originalUrl: data.originalUrl,
         createdAt: new Date(),
       };
+
+      setRecentUrls(prev => [newUrl, ...prev.filter(u => u.id !== data.shortCode)].slice(0, 5));
       
-      setCurrentShortened({ shortUrl, originalUrl: url });
-      setRecentUrls(prev => [newUrl, ...prev].slice(0, 5));
-      setIsLoading(false);
-    }, 800);
+      toast({
+        title: "Success!",
+        description: "Your URL has been shortened",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to shorten URL",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleShorten = (url: string) => {
+    shortenMutation.mutate(url);
   };
 
   return (
@@ -43,7 +70,10 @@ export default function Home() {
             </p>
           </div>
 
-          <URLShortenerForm onShorten={handleShorten} isLoading={isLoading} />
+          <URLShortenerForm 
+            onShorten={handleShorten} 
+            isLoading={shortenMutation.isPending} 
+          />
 
           {currentShortened && (
             <ShortenedURLDisplay 
