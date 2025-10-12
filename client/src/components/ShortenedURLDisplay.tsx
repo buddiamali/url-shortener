@@ -21,6 +21,19 @@ export default function ShortenedURLDisplay({ shortUrl, originalUrl }: Shortened
     }
   };
 
+  // Extract host and short code from the URL
+  const getDisplayUrl = (url: string) => {
+    try {
+      const urlObj = new URL(url);
+      const shortCode = urlObj.pathname.substring(1); // Remove leading slash
+      return `${urlObj.host}/${shortCode}`;
+    } catch {
+      return url; // Fallback to full URL if parsing fails
+    }
+  };
+
+  const displayUrl = getDisplayUrl(shortUrl);
+
   return (
     <Card className="p-6 bg-primary/5 border-primary/20">
       <div className="space-y-4">
@@ -34,7 +47,7 @@ export default function ShortenedURLDisplay({ shortUrl, originalUrl }: Shortened
               className="text-lg font-mono font-medium text-primary hover:underline break-all flex items-center gap-2 group"
               data-testid="link-shortened"
             >
-              {shortUrl}
+              {displayUrl}
               <ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
             </a>
           </div>
