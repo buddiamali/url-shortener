@@ -1,37 +1,43 @@
-import { type User, type InsertUser } from "@shared/schema";
+import { type Url, type InsertUrl } from "@shared/schema";
 import { randomUUID } from "crypto";
 
-// modify the interface with any CRUD methods
-// you might need
-
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  createUrl(url: InsertUrl): Promise<Url>;
+  getUrlByShortCode(shortCode: string): Promise<Url | undefined>;
+  getAllUrls(): Promise<Url[]>;
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private urls: Map<string, Url>;
+  private shortCodeIndex: Map<string, string>;
 
   constructor() {
-    this.users = new Map();
+    this.urls = new Map();
+    this.shortCodeIndex = new Map();
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
+  async createUrl(insertUrl: InsertUrl): Promise<Url> {
     const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+    const url: Url = {
+      ...insertUrl,
+      id,
+      createdAt: new Date(),
+    };
+    this.urls.set(id, url);
+    this.shortCodeIndex.set(insertUrl.shortCode, id);
+    return url;
+  }
+
+  async getUrlByShortCode(shortCode: string): Promise<Url | undefined> {
+    const id = this.shortCodeIndex.get(shortCode);
+    if (!id) return undefined;
+    return this.urls.get(id);
+  }
+
+  async getAllUrls(): Promise<Url[]> {
+    return Array.from(this.urls.values()).sort(
+      (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
+    );
   }
 }
 
