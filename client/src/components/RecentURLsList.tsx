@@ -27,6 +27,16 @@ export default function RecentURLsList({ urls }: RecentURLsListProps) {
     }
   };
 
+  const getDisplayUrl = (url: string) => {
+    try {
+      const urlObj = new URL(url);
+      const shortCode = urlObj.pathname.substring(1);
+      return `${urlObj.host}/${shortCode}`;
+    } catch {
+      return url;
+    }
+  };
+
   if (urls.length === 0) {
     return (
       <Card className="p-8 text-center">
@@ -42,40 +52,44 @@ export default function RecentURLsList({ urls }: RecentURLsListProps) {
     <div className="space-y-3">
       <h3 className="text-sm font-medium text-muted-foreground">Recent URLs</h3>
       <div className="space-y-2">
-        {urls.map((item) => (
-          <Card key={item.id} className="p-4 hover-elevate transition-colors" data-testid={`card-url-${item.id}`}>
-            <div className="flex items-start gap-3">
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1">
-                  <a 
-                    href={item.shortUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm font-mono font-medium text-primary hover:underline"
-                    data-testid={`link-short-${item.id}`}
-                  >
-                    {item.shortUrl}
-                  </a>
+        {urls.map((item) => {
+          const displayUrl = getDisplayUrl(item.shortUrl);
+          
+          return (
+            <Card key={item.id} className="p-4 hover-elevate transition-colors" data-testid={`card-url-${item.id}`}>
+              <div className="flex items-start gap-3">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <a 
+                      href={item.shortUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-mono font-medium text-primary hover:underline"
+                      data-testid={`link-short-${item.id}`}
+                    >
+                      {displayUrl}
+                    </a>
+                  </div>
+                  <p className="text-xs font-mono text-muted-foreground truncate" data-testid={`text-original-${item.id}`}>
+                    {item.originalUrl}
+                  </p>
                 </div>
-                <p className="text-xs font-mono text-muted-foreground truncate" data-testid={`text-original-${item.id}`}>
-                  {item.originalUrl}
-                </p>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => handleCopy(item.shortUrl, item.id)}
+                  data-testid={`button-copy-${item.id}`}
+                >
+                  {copiedId === item.id ? (
+                    <Check className="w-4 h-4" />
+                  ) : (
+                    <Copy className="w-4 h-4" />
+                  )}
+                </Button>
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => handleCopy(item.shortUrl, item.id)}
-                data-testid={`button-copy-${item.id}`}
-              >
-                {copiedId === item.id ? (
-                  <Check className="w-4 h-4" />
-                ) : (
-                  <Copy className="w-4 h-4" />
-                )}
-              </Button>
-            </div>
-          </Card>
-        ))}
+            </Card>
+          );
+        })}
       </div>
     </div>
   );
