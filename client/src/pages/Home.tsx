@@ -46,12 +46,37 @@ export default function Home() {
       });
     },
     onError: (error: any) => {
-      const message = error.message || "Failed to shorten URL";
-      const cleanMessage = message.replace(/^\d+:\s*/, '').replace(/^{?"error":"?([^"]+)"?}?$/, '$1');
+      console.error('Shorten URL error:', error);
+      
+      let errorMessage = "Failed to shorten URL";
+      
+      if (error?.message) {
+        const msg = error.message;
+        
+        try {
+          const statusCodeMatch = msg.match(/^(\d+):\s*/);
+          if (statusCodeMatch) {
+            const remainingMsg = msg.replace(statusCodeMatch[0], '');
+            
+            try {
+              const parsed = JSON.parse(remainingMsg);
+              if (parsed.error) {
+                errorMessage = parsed.error;
+              }
+            } catch {
+              errorMessage = remainingMsg || errorMessage;
+            }
+          } else {
+            errorMessage = msg;
+          }
+        } catch {
+          errorMessage = msg;
+        }
+      }
       
       toast({
         title: "Error",
-        description: cleanMessage,
+        description: errorMessage,
         variant: "destructive",
       });
     },
