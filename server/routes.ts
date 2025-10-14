@@ -4,12 +4,13 @@ import { storage } from "./storage";
 import { nanoid } from "nanoid";
 import { insertUrlSchema } from "@shared/schema";
 import { z } from "zod";
+import QRCode from "qrcode";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // API route to shorten a URL
   app.post("/api/shorten", async (req, res) => {
     try {
-      const { originalUrl } = req.body;
+      const { originalUrl, customSlug } = req.body;
 
       if (!originalUrl || typeof originalUrl !== "string") {
         return res.status(400).json({ error: "Original URL is required" });
@@ -22,29 +23,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Invalid URL format" });
       }
 
-      // Check if URL already exists
-      const existingUrls = await storage.getAllUrls();
-      const existing = existingUrls.find(u => u.originalUrl === originalUrl);
-      
-      if (existing) {
-        return res.json({
-          shortCode: existing.shortCode,
-          shortUrl: `${req.protocol}://${req.get('host')}/${existing.shortCode}`,
-          originalUrl: existing.originalUrl,
-        });
-      }
+      let shortCode: string;
 
-      // Generate unique short code
-      let shortCode = nanoid(6);
-      let attempts = 0;
-      
-      while (await storage.getUrlByShortCode(shortCode) && attempts < 10) {
+      // Handle custom slug
+      if (customSlug) {
+        if (typeof customSlug !== "string") {
+          return res.status(400).json({ error: "Custom slug must be a string" });
+        }
+
+        // Validate custom slug format (alphanumeric, hyphens, underscores only)
+        const slugRegex = /^[a-zA-Z0-9_-]+$/;
+        if (!slugRegex.test(customSlug)) {
+          return res.status(400).json({ 
+            error: "Custom slug can only contain letters, numbers, hyphens, and underscores" 
+          });
+        }
+
+        // Validate slug length
+        if (customSlug.length < 3 || customSlug.length > 20) {
+          return res.status(400).json({ 
+            error: "Custom slug must be between 3 and 20 characters" 
+          });
+        }
+
+        // Check if custom slug is already taken
+        const existing = await storage.getUrlByShortCode(customSlug);
+        if (existing) {
+          return res.status(409).json({ 
+            error: "This custom slug is already taken. Please choose another one." 
+          });
+        }
+
+        shortCode = customSlug;
+      } else {
+        // Check if URL already exists (only for auto-generated codes)
+        const existingUrls = await storage.getAllUrls();
+        const existing = existingUrls.find(u => u.originalUrl === originalUrl);
+        
+        if (existing) {
+          return res.json({
+            shortCode: existing.shortCode,
+            shortUrl: `${req.protocol}://${req.get('host')}/${existing.shortCode}`,
+            originalUrl: existing.originalUrl,
+          });
+        }
+
+        // Generate unique short code
         shortCode = nanoid(6);
-        attempts++;
-      }
+        let attempts = 0;
+        
+        while (await storage.getUrlByShortCode(shortCode) && attempts < 10) {
+          shortCode = nanoid(6);
+          attempts++;
+        }
 
-      if (attempts >= 10) {
-        return res.status(500).json({ error: "Failed to generate unique short code" });
+        if (attempts >= 10) {
+          return res.status(500).json({ error: "Failed to generate unique short code" });
+        }
       }
 
       // Validate with schema
@@ -66,6 +101,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Invalid data format" });
       }
       return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // QR code generation endpoint
+  app.get("/api/qrcode/:shortCode", async (req, res) => {
+    try {
+      const { shortCode } = req.params;
+
+      const url = await storage.getUrlByShortCode(shortCode);
+
+      if (!url) {
+        return res.status(404).json({ error: "Short URL not found" });
+      }
+
+      const fullUrl = `${req.protocol}://${req.get('host')}/${shortCode}`;
+
+      // Generate QR code as PNG buffer
+      const qrCodeBuffer = await QRCode.toBuffer(fullUrl, {
+        type: 'png',
+        width: 300,
+        margin: 2,
+        errorCorrectionLevel: 'M',
+      });
+
+      res.setHeader('Content-Type', 'image/png');
+      res.setHeader('Content-Disposition', `attachment; filename="qr-${shortCode}.png"`);
+      res.send(qrCodeBuffer);
+    } catch (error) {
+      console.error("Error generating QR code:", error);
+      return res.status(500).json({ error: "Failed to generate QR code" });
     }
   });
 

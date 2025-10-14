@@ -14,13 +14,19 @@ interface ShortenResponse {
 }
 
 export default function Home() {
-  const [currentShortened, setCurrentShortened] = useState<{ shortUrl: string; originalUrl: string } | null>(null);
+  const [currentShortened, setCurrentShortened] = useState<{ shortUrl: string; originalUrl: string; shortCode: string } | null>(null);
   const [recentUrls, setRecentUrls] = useState<ShortenedURL[]>([]);
   const { toast } = useToast();
 
   const shortenMutation = useMutation({
-    mutationFn: async (originalUrl: string) => {
-      const response = await apiRequest("POST", "/api/shorten", { originalUrl });
+    mutationFn: async ({ originalUrl, customSlug }: { originalUrl: string; customSlug?: string }) => {
+      const response = await apiRequest("POST", "/api/shorten", { originalUrl, customSlug });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to shorten URL");
+      }
+      
       const data: ShortenResponse = await response.json();
       return data;
     },
@@ -28,6 +34,7 @@ export default function Home() {
       setCurrentShortened({
         shortUrl: data.shortUrl,
         originalUrl: data.originalUrl,
+        shortCode: data.shortCode,
       });
 
       const newUrl: ShortenedURL = {
@@ -53,8 +60,8 @@ export default function Home() {
     },
   });
 
-  const handleShorten = (url: string) => {
-    shortenMutation.mutate(url);
+  const handleShorten = (url: string, customSlug?: string) => {
+    shortenMutation.mutate({ originalUrl: url, customSlug });
   };
 
   return (
@@ -79,6 +86,7 @@ export default function Home() {
             <ShortenedURLDisplay 
               shortUrl={currentShortened.shortUrl}
               originalUrl={currentShortened.originalUrl}
+              shortCode={currentShortened.shortCode}
             />
           )}
 

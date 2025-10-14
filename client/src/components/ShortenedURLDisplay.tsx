@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, QrCode } from "lucide-react";
 
 interface ShortenedURLDisplayProps {
   shortUrl: string;
   originalUrl: string;
+  shortCode: string;
 }
 
-export default function ShortenedURLDisplay({ shortUrl, originalUrl }: ShortenedURLDisplayProps) {
+export default function ShortenedURLDisplay({ shortUrl, originalUrl, shortCode }: ShortenedURLDisplayProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -21,8 +22,17 @@ export default function ShortenedURLDisplay({ shortUrl, originalUrl }: Shortened
     }
   };
 
-  // Extract just the short code
-  const shortCode = shortUrl.split('/').pop() || '';
+  const handleDownloadQR = () => {
+    // Download the QR code from the backend
+    const qrUrl = `/api/qrcode/${shortCode}`;
+    const link = document.createElement('a');
+    link.href = qrUrl;
+    link.download = `qr-${shortCode}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const displayUrl = `short.link/${shortCode}`;
 
   return (
@@ -39,27 +49,41 @@ export default function ShortenedURLDisplay({ shortUrl, originalUrl }: Shortened
 
         <div>
           <p className="text-xs text-muted-foreground mb-2">Shortened URL</p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <div className="flex-1 bg-background border border-border rounded-md px-4 py-3">
               <p className="font-mono font-medium text-destructive text-center" data-testid="text-display-url">
                 {displayUrl}
               </p>
             </div>
-            <Button
-              variant="default"
-              onClick={handleCopy}
-              className="bg-chart-2 hover:bg-chart-2/90 text-white"
-              data-testid="button-copy"
-            >
-              {copied ? (
-                <>
-                  <Check className="w-4 h-4 mr-2" />
-                  Copied
-                </>
-              ) : (
-                "COPY"
-              )}
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                variant="default"
+                onClick={handleCopy}
+                className="bg-chart-2 hover:bg-chart-2/90 text-white flex-1 sm:flex-initial"
+                data-testid="button-copy"
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-4 h-4 mr-2" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4 mr-2" />
+                    Copy
+                  </>
+                )}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={handleDownloadQR}
+                className="flex-1 sm:flex-initial"
+                data-testid="button-qr-download"
+              >
+                <QrCode className="w-4 h-4 mr-2" />
+                QR Code
+              </Button>
+            </div>
           </div>
           <p className="text-xs text-muted-foreground mt-2">
             Actual link: <a href={shortUrl} target="_blank" rel="noopener noreferrer" className="hover:underline" data-testid="link-shortened">{shortUrl}</a>

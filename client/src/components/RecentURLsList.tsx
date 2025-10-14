@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Check, Copy, Clock } from "lucide-react";
+import { Check, Copy, Clock, QrCode } from "lucide-react";
 
 export interface ShortenedURL {
   id: string;
@@ -25,6 +25,16 @@ export default function RecentURLsList({ urls }: RecentURLsListProps) {
     } catch (err) {
       console.error('Failed to copy:', err);
     }
+  };
+
+  const handleDownloadQR = (shortCode: string) => {
+    const qrUrl = `/api/qrcode/${shortCode}`;
+    const link = document.createElement('a');
+    link.href = qrUrl;
+    link.download = `qr-${shortCode}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   if (urls.length === 0) {
@@ -59,18 +69,28 @@ export default function RecentURLsList({ urls }: RecentURLsListProps) {
                     {item.originalUrl}
                   </p>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleCopy(item.shortUrl, item.id)}
-                  data-testid={`button-copy-${item.id}`}
-                >
-                  {copiedId === item.id ? (
-                    <Check className="w-4 h-4" />
-                  ) : (
-                    <Copy className="w-4 h-4" />
-                  )}
-                </Button>
+                <div className="flex gap-1 flex-shrink-0">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleCopy(item.shortUrl, item.id)}
+                    data-testid={`button-copy-${item.id}`}
+                  >
+                    {copiedId === item.id ? (
+                      <Check className="w-4 h-4" />
+                    ) : (
+                      <Copy className="w-4 h-4" />
+                    )}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleDownloadQR(shortCode)}
+                    data-testid={`button-qr-${item.id}`}
+                  >
+                    <QrCode className="w-4 h-4" />
+                  </Button>
+                </div>
               </div>
             </Card>
           );
