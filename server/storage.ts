@@ -1,4 +1,6 @@
-import { type Url, type InsertUrl } from "@shared/schema";
+import { type Url, type InsertUrl, urls } from "@shared/schema";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -7,38 +9,33 @@ export interface IStorage {
   getAllUrls(): Promise<Url[]>;
 }
 
-export class MemStorage implements IStorage {
-  private urls: Map<string, Url>;
-  private shortCodeIndex: Map<string, string>;
-
-  constructor() {
-    this.urls = new Map();
-    this.shortCodeIndex = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   async createUrl(insertUrl: InsertUrl): Promise<Url> {
     const id = randomUUID();
-    const url: Url = {
-      ...insertUrl,
-      id,
-      createdAt: new Date(),
-    };
-    this.urls.set(id, url);
-    this.shortCodeIndex.set(insertUrl.shortCode, id);
+    const [url] = await db
+      .insert(urls)
+      .values({
+        ...insertUrl,
+        id,
+      })
+      .returning();
     return url;
   }
 
   async getUrlByShortCode(shortCode: string): Promise<Url | undefined> {
-    const id = this.shortCodeIndex.get(shortCode);
-    if (!id) return undefined;
-    return this.urls.get(id);
+    const [url] = await db
+      .select()
+      .from(urls)
+      .where(eq(urls.shortCode, shortCode));
+    return url || undefined;
   }
 
   async getAllUrls(): Promise<Url[]> {
-    return Array.from(this.urls.values()).sort(
-      (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
-    );
+    return await db
+      .select()
+      .from(urls)
+      .orderBy(urls.createdAt);
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
