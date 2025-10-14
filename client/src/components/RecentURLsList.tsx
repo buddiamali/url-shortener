@@ -44,14 +44,15 @@ export default function RecentURLsList({ urls }: RecentURLsListProps) {
       <div className="space-y-2">
         {urls.map((item) => {
           const shortCode = item.shortUrl.split('/').pop() || '';
+          const displayUrl = `short.link/${shortCode}`;
           
           return (
             <Card key={item.id} className="p-4 hover-elevate transition-colors" data-testid={`card-url-${item.id}`}>
               <div className="flex items-start gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-sm font-mono font-semibold text-primary" data-testid={`text-code-${item.id}`}>
-                      {shortCode}
+                    <span className="text-sm font-mono font-medium text-destructive" data-testid={`text-display-${item.id}`}>
+                      {displayUrl}
                     </span>
                   </div>
                   <p className="text-xs font-mono text-muted-foreground truncate" data-testid={`text-original-${item.id}`}>
