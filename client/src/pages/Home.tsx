@@ -21,12 +21,6 @@ export default function Home() {
   const shortenMutation = useMutation({
     mutationFn: async ({ originalUrl, customSlug }: { originalUrl: string; customSlug?: string }) => {
       const response = await apiRequest("POST", "/api/shorten", { originalUrl, customSlug });
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Failed to shorten URL");
-      }
-      
       const data: ShortenResponse = await response.json();
       return data;
     },
@@ -52,9 +46,12 @@ export default function Home() {
       });
     },
     onError: (error: any) => {
+      const message = error.message || "Failed to shorten URL";
+      const cleanMessage = message.replace(/^\d+:\s*/, '').replace(/^{?"error":"?([^"]+)"?}?$/, '$1');
+      
       toast({
         title: "Error",
-        description: error.message || "Failed to shorten URL",
+        description: cleanMessage,
         variant: "destructive",
       });
     },
