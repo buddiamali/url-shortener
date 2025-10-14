@@ -27,16 +27,6 @@ export default function RecentURLsList({ urls }: RecentURLsListProps) {
     }
   };
 
-  const getDisplayUrl = (url: string) => {
-    try {
-      const urlObj = new URL(url);
-      const shortCode = urlObj.pathname.substring(1);
-      return `${urlObj.host}/${shortCode}`;
-    } catch {
-      return url;
-    }
-  };
-
   if (urls.length === 0) {
     return (
       <Card className="p-8 text-center">
@@ -53,22 +43,16 @@ export default function RecentURLsList({ urls }: RecentURLsListProps) {
       <h3 className="text-sm font-medium text-muted-foreground">Recent URLs</h3>
       <div className="space-y-2">
         {urls.map((item) => {
-          const displayUrl = getDisplayUrl(item.shortUrl);
+          const shortCode = item.shortUrl.split('/').pop() || '';
           
           return (
             <Card key={item.id} className="p-4 hover-elevate transition-colors" data-testid={`card-url-${item.id}`}>
               <div className="flex items-start gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <a 
-                      href={item.shortUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm font-mono font-medium text-primary hover:underline"
-                      data-testid={`link-short-${item.id}`}
-                    >
-                      {displayUrl}
-                    </a>
+                    <span className="text-sm font-mono font-semibold text-primary" data-testid={`text-code-${item.id}`}>
+                      {shortCode}
+                    </span>
                   </div>
                   <p className="text-xs font-mono text-muted-foreground truncate" data-testid={`text-original-${item.id}`}>
                     {item.originalUrl}
