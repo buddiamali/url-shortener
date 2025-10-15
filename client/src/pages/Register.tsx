@@ -50,12 +50,8 @@ export default function Register() {
 
   const registerMutation = useMutation({
     mutationFn: async (data: RegisterFormData) => {
-      const response = await apiRequest("/api/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      return response;
+      const response = await apiRequest("POST", "/api/register", data);
+      return await response.json();
     },
     onSuccess: (user: any) => {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });

@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./localAuth";
+import { setupAuth, isAuthenticated, sanitizeUser } from "./localAuth";
 import { isAdmin } from "./adminMiddleware";
 import { nanoid } from "nanoid";
 import { insertUrlSchema } from "@shared/schema";
@@ -18,7 +18,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
       // req.user is now the full User object from local auth
-      res.json(req.user);
+      // Sanitize to remove passwordHash before sending to client
+      res.json(sanitizeUser(req.user));
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
