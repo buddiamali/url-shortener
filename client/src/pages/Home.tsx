@@ -11,7 +11,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { LogOut, Copy, Download, Edit2, Trash2, ExternalLink, Link as LinkIcon, BarChart3, Layers, TrendingUp, MousePointerClick } from "lucide-react";
+import { LogOut, Copy, Download, Edit2, Trash2, ExternalLink, Link as LinkIcon, BarChart3, Layers, TrendingUp, MousePointerClick, LineChart } from "lucide-react";
 import type { Url, User } from "@shared/schema";
 
 export default function Home() {
@@ -398,6 +398,16 @@ export default function Home() {
                                 >
                                   <Download className="h-4 w-4" />
                                 </Button>
+                                <Link href={`/stats/${url.id}`}>
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    data-testid={`button-stats-${url.id}`}
+                                    className="gap-1"
+                                  >
+                                    <LineChart className="h-4 w-4" />
+                                  </Button>
+                                </Link>
                                 <Button
                                   size="sm"
                                   variant="outline"
