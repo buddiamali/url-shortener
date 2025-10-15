@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/hooks/useAuth";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import Header from "@/components/Header";
+import AdSenseBanner from "@/components/AdSenseBanner";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -211,6 +212,20 @@ export default function Home() {
               </Button>
             </Link>
           </div>
+
+          {/* AdSense Banner - Top */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+          >
+            <AdSenseBanner 
+              adSlot="5555555555"
+              adFormat="horizontal"
+              className="rounded-lg overflow-hidden border border-border/50 bg-muted/20 backdrop-blur-sm"
+              style={{ minHeight: '90px' }}
+            />
+          </motion.div>
 
           {/* Stats Cards */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
