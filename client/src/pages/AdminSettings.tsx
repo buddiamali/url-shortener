@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Settings as SettingsIcon, Save, Code2 } from "lucide-react";
+import { Loader2, Settings as SettingsIcon, Save, Code2, Palette } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function AdminSettings() {
@@ -18,6 +18,9 @@ export default function AdminSettings() {
   const [headerCode, setHeaderCode] = useState("");
   const [footerCode, setFooterCode] = useState("");
   const [gtmCode, setGtmCode] = useState("");
+  const [siteName, setSiteName] = useState("");
+  const [logoUrl, setLogoUrl] = useState("");
+  const [faviconUrl, setFaviconUrl] = useState("");
 
   const { data, isLoading } = useQuery<Record<string, string>>({
     queryKey: ["/api/admin/settings"],
@@ -30,6 +33,9 @@ export default function AdminSettings() {
       setHeaderCode(data.header_code || "");
       setFooterCode(data.footer_code || "");
       setGtmCode(data.gtm_code || "");
+      setSiteName(data.site_name || "");
+      setLogoUrl(data.logo_url || "");
+      setFaviconUrl(data.favicon_url || "");
     }
   }, [data]);
 
@@ -61,6 +67,9 @@ export default function AdminSettings() {
       header_code: headerCode,
       footer_code: footerCode,
       gtm_code: gtmCode,
+      site_name: siteName,
+      logo_url: logoUrl,
+      favicon_url: faviconUrl,
     });
   };
 
@@ -85,6 +94,79 @@ export default function AdminSettings() {
             Configure platform settings and advertising
           </p>
         </div>
+
+        <Card className="backdrop-blur-sm bg-card/50 border-primary/10">
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <Palette className="h-5 w-5 text-primary" />
+              <CardTitle>Site Branding</CardTitle>
+            </div>
+            <CardDescription>
+              Customize your site name, logo, and favicon
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="site-name">Site Name</Label>
+              <Input
+                id="site-name"
+                placeholder="ShortLink"
+                value={siteName}
+                onChange={(e) => setSiteName(e.target.value)}
+                data-testid="input-site-name"
+              />
+              <p className="text-sm text-muted-foreground">
+                The name displayed in the header and browser title
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="logo-url">Logo URL</Label>
+              <Input
+                id="logo-url"
+                placeholder="https://example.com/logo.png"
+                value={logoUrl}
+                onChange={(e) => setLogoUrl(e.target.value)}
+                data-testid="input-logo-url"
+              />
+              <p className="text-sm text-muted-foreground">
+                URL to your logo image (displayed in header, recommended size: 40x40px)
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="favicon-url">Favicon URL</Label>
+              <Input
+                id="favicon-url"
+                placeholder="https://example.com/favicon.ico"
+                value={faviconUrl}
+                onChange={(e) => setFaviconUrl(e.target.value)}
+                data-testid="input-favicon-url"
+              />
+              <p className="text-sm text-muted-foreground">
+                URL to your favicon (displayed in browser tab, recommended: .ico or .png)
+              </p>
+            </div>
+
+            <Button
+              onClick={handleSave}
+              disabled={updateSettingsMutation.isPending}
+              data-testid="button-save-branding"
+            >
+              {updateSettingsMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Save className="mr-2 h-4 w-4" />
+                  Save Branding
+                </>
+              )}
+            </Button>
+          </CardContent>
+        </Card>
 
         <Card className="backdrop-blur-sm bg-card/50 border-primary/10">
           <CardHeader>
