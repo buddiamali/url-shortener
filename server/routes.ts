@@ -421,10 +421,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const adsensePublisherId = await storage.getSetting("adsense_publisher_id");
       const adsenseEnabled = await storage.getSetting("adsense_enabled");
+      const headerCode = await storage.getSetting("header_code");
+      const footerCode = await storage.getSetting("footer_code");
+      const gtmCode = await storage.getSetting("gtm_code");
       
       res.json({
         adsensePublisherId: adsenseEnabled?.value === "true" ? adsensePublisherId?.value : null,
         adsenseEnabled: adsenseEnabled?.value === "true",
+        headerCode: headerCode?.value || "",
+        footerCode: footerCode?.value || "",
+        gtmCode: gtmCode?.value || "",
       });
     } catch (error) {
       console.error("Error fetching public settings:", error);
