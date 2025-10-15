@@ -1,4 +1,4 @@
-import { type Url, type InsertUrl, urls, users, type User, type UpsertUser, settings, type Setting } from "@shared/schema";
+import { type Url, type InsertUrl, urls, users, type User, type UpsertUser, settings, type Setting, analytics, type InsertAnalytics, type Analytics } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
@@ -32,6 +32,18 @@ export interface IStorage {
   getSetting(key: string): Promise<Setting | undefined>;
   getAllSettings(): Promise<Setting[]>;
   updateSetting(key: string, value: string): Promise<Setting>;
+  
+  // Analytics operations
+  createAnalytics(data: InsertAnalytics): Promise<Analytics>;
+  getAnalyticsByUrlId(urlId: string): Promise<Analytics[]>;
+  getAnalyticsSummary(urlId: string): Promise<{
+    totalClicks: number;
+    clicksByDate: { date: string; count: number }[];
+    clicksByCountry: { country: string; count: number }[];
+    clicksByDevice: { deviceType: string; count: number }[];
+    clicksByBrowser: { browser: string; count: number }[];
+    clicksByReferrer: { referrer: string; count: number }[];
+  }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -195,6 +207,106 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return setting;
+  }
+
+  // Analytics operations
+  async createAnalytics(data: InsertAnalytics): Promise<Analytics> {
+    const [analytic] = await db
+      .insert(analytics)
+      .values(data)
+      .returning();
+    return analytic;
+  }
+
+  async getAnalyticsByUrlId(urlId: string): Promise<Analytics[]> {
+    return await db
+      .select()
+      .from(analytics)
+      .where(eq(analytics.urlId, urlId))
+      .orderBy(desc(analytics.timestamp));
+  }
+
+  async getAnalyticsSummary(urlId: string): Promise<{
+    totalClicks: number;
+    clicksByDate: { date: string; count: number }[];
+    clicksByCountry: { country: string; count: number }[];
+    clicksByDevice: { deviceType: string; count: number }[];
+    clicksByBrowser: { browser: string; count: number }[];
+    clicksByReferrer: { referrer: string; count: number }[];
+  }> {
+    const allAnalytics = await this.getAnalyticsByUrlId(urlId);
+
+    // Total clicks
+    const totalClicks = allAnalytics.length;
+
+    // Clicks by date (group by day)
+    const clicksByDateMap = new Map<string, number>();
+    allAnalytics.forEach(a => {
+      const date = a.timestamp.toISOString().split('T')[0];
+      clicksByDateMap.set(date, (clicksByDateMap.get(date) || 0) + 1);
+    });
+    const clicksByDate = Array.from(clicksByDateMap.entries())
+      .map(([date, count]) => ({ date, count }))
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    // Clicks by country
+    const clicksByCountryMap = new Map<string, number>();
+    allAnalytics.forEach(a => {
+      const country = a.country || 'Unknown';
+      clicksByCountryMap.set(country, (clicksByCountryMap.get(country) || 0) + 1);
+    });
+    const clicksByCountry = Array.from(clicksByCountryMap.entries())
+      .map(([country, count]) => ({ country, count }))
+      .sort((a, b) => b.count - a.count);
+
+    // Clicks by device
+    const clicksByDeviceMap = new Map<string, number>();
+    allAnalytics.forEach(a => {
+      const deviceType = a.deviceType || 'Unknown';
+      clicksByDeviceMap.set(deviceType, (clicksByDeviceMap.get(deviceType) || 0) + 1);
+    });
+    const clicksByDevice = Array.from(clicksByDeviceMap.entries())
+      .map(([deviceType, count]) => ({ deviceType, count }))
+      .sort((a, b) => b.count - a.count);
+
+    // Clicks by browser
+    const clicksByBrowserMap = new Map<string, number>();
+    allAnalytics.forEach(a => {
+      const browser = a.browser || 'Unknown';
+      clicksByBrowserMap.set(browser, (clicksByBrowserMap.get(browser) || 0) + 1);
+    });
+    const clicksByBrowser = Array.from(clicksByBrowserMap.entries())
+      .map(([browser, count]) => ({ browser, count }))
+      .sort((a, b) => b.count - a.count);
+
+    // Clicks by referrer
+    const clicksByReferrerMap = new Map<string, number>();
+    allAnalytics.forEach(a => {
+      let referrer = a.referrer || 'Direct';
+      // Clean up referrer to show just domain
+      if (referrer !== 'Direct') {
+        try {
+          const url = new URL(referrer);
+          referrer = url.hostname;
+        } catch {
+          // Keep as is if not a valid URL
+        }
+      }
+      clicksByReferrerMap.set(referrer, (clicksByReferrerMap.get(referrer) || 0) + 1);
+    });
+    const clicksByReferrer = Array.from(clicksByReferrerMap.entries())
+      .map(([referrer, count]) => ({ referrer, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10); // Top 10 referrers
+
+    return {
+      totalClicks,
+      clicksByDate,
+      clicksByCountry,
+      clicksByDevice,
+      clicksByBrowser,
+      clicksByReferrer,
+    };
   }
 }
 

@@ -57,3 +57,32 @@ export const settings = pgTable("settings", {
 
 export type Setting = typeof settings.$inferSelect;
 export type InsertSetting = typeof settings.$inferInsert;
+
+// Analytics table - stores detailed click data
+export const analytics = pgTable("analytics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  urlId: varchar("url_id").notNull(),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+  ip: varchar("ip"),
+  country: varchar("country"),
+  city: varchar("city"),
+  latitude: text("latitude"),
+  longitude: text("longitude"),
+  referrer: text("referrer"),
+  userAgent: text("user_agent"),
+  browser: varchar("browser"),
+  browserVersion: varchar("browser_version"),
+  os: varchar("os"),
+  osVersion: varchar("os_version"),
+  deviceType: varchar("device_type"), // mobile, tablet, desktop
+  deviceVendor: varchar("device_vendor"),
+  deviceModel: varchar("device_model"),
+});
+
+export const insertAnalyticsSchema = createInsertSchema(analytics).omit({
+  id: true,
+  timestamp: true,
+});
+
+export type InsertAnalytics = z.infer<typeof insertAnalyticsSchema>;
+export type Analytics = typeof analytics.$inferSelect;
