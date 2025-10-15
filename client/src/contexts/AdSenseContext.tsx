@@ -19,10 +19,10 @@ export function AdSenseProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/config')
+    fetch('/api/settings/public')
       .then(res => res.json())
       .then(data => {
-        if (data.adsensePublisherId) {
+        if (data.adsenseEnabled && data.adsensePublisherId) {
           setPublisherId(data.adsensePublisherId);
         }
         setIsLoading(false);
