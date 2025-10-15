@@ -1,40 +1,46 @@
 # URL Shortener Design Guidelines
 
-## Design Approach: Utility-First System
+## Design Approach: Modern SaaS Application
 
-**Selected Framework:** Material Design 3 principles adapted for utility applications
-**Justification:** URL shortening is a function-first tool requiring clarity, speed, and reliability over visual flourish. Users need to quickly paste, shorten, and copy without friction.
+**Selected Framework:** Modern SaaS design with focus on visual appeal and user delight
+**Justification:** A URL shortener should be beautiful, engaging, and memorable while maintaining ease of use. Users should enjoy the experience of shortening URLs.
 
 ---
 
 ## Core Design Principles
 
-1. **Instant Clarity** - User knows exactly what to do within 1 second
-2. **Zero Cognitive Load** - Single, obvious action flow
-3. **Visual Feedback** - Every action receives immediate confirmation
-4. **Trust Signals** - Clean, professional aesthetic builds confidence
+1. **Visual Delight** - Beautiful gradients, smooth animations, and polished UI
+2. **Effortless Experience** - Intuitive flow with instant feedback and micro-interactions
+3. **Modern Aesthetics** - Contemporary design with depth, shadows, and visual hierarchy
+4. **Professional Appeal** - Trust through sophisticated, polished design
 
 ---
 
 ## Color Palette
 
 **Light Mode:**
-- Primary: 220 90% 56% (Trustworthy blue for primary actions)
-- Surface: 0 0% 100% (Pure white background)
-- Surface Variant: 220 20% 97% (Subtle card backgrounds)
-- Outline: 220 15% 86% (Input borders, dividers)
-- On Surface: 220 10% 20% (Primary text)
-- On Surface Variant: 220 8% 46% (Secondary text)
-- Success: 142 76% 36% (Copy confirmation)
-- Error: 0 72% 51% (Validation errors)
+- Primary: 262 83% 58% (Modern purple for primary actions)
+- Primary Foreground: 0 0% 100% (White text on primary)
+- Background: 0 0% 100% (Pure white)
+- Foreground: 224 71% 4% (Almost black text)
+- Card: 0 0% 100% (White cards)
+- Muted: 220 14% 96% (Subtle backgrounds)
+- Accent: 220 14% 96% (Accent color)
+- Destructive: 0 84% 60% (Error red)
+- Border: 220 13% 91% (Subtle borders)
+- Input: 220 13% 91% (Input borders)
 
 **Dark Mode:**
-- Primary: 220 90% 64% (Slightly brighter for contrast)
-- Surface: 220 15% 11% (Rich dark background)
-- Surface Variant: 220 12% 16% (Card backgrounds)
-- Outline: 220 10% 26% (Borders)
-- On Surface: 220 10% 95% (Primary text)
-- On Surface Variant: 220 8% 70% (Secondary text)
+- Primary: 263 70% 50% (Vibrant purple)
+- Primary Foreground: 210 20% 98% (Light text on primary)
+- Background: 224 71% 4% (Rich dark)
+- Foreground: 210 20% 98% (White text)
+- Card: 224 71% 4% (Dark cards)
+- Muted: 215 28% 17% (Muted dark)
+- Accent: 215 28% 17% (Accent dark)
+- Destructive: 0 63% 31% (Dark red)
+- Border: 215 28% 17% (Dark borders)
+- Input: 215 28% 17% (Dark input borders)
 
 ---
 
