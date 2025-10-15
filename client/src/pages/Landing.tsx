@@ -110,50 +110,59 @@ export default function Landing() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
-      <Header>
-        <Button
-          onClick={() => window.location.href = '/api/login'}
-          variant="outline"
-          data-testid="button-login"
-          className="gap-2"
-        >
-          <LogIn className="h-4 w-4" />
-          Log In
-        </Button>
-      </Header>
-      
-      <main className="container mx-auto px-4 py-16 max-w-6xl">
-        {/* Hero Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-center space-y-6 mb-16"
-        >
-          <motion.div
-            initial={{ scale: 0.9 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium mb-4"
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 relative overflow-hidden">
+      {/* Decorative background elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-1/2 -right-1/2 w-full h-full bg-gradient-to-br from-primary/10 to-transparent rounded-full blur-3xl" />
+        <div className="absolute -bottom-1/2 -left-1/2 w-full h-full bg-gradient-to-tr from-primary/10 to-transparent rounded-full blur-3xl" />
+      </div>
+
+      <div className="relative z-10">
+        <Header>
+          <Button
+            onClick={() => window.location.href = '/api/login'}
+            variant="outline"
+            data-testid="button-login"
+            className="gap-2"
           >
-            <Sparkles className="h-4 w-4" />
-            Free URL Shortener
+            <LogIn className="h-4 w-4" />
+            Log In
+          </Button>
+        </Header>
+        
+        <main className="container mx-auto px-4 py-12 md:py-20 max-w-6xl">
+          {/* Hero Section */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="text-center space-y-8 mb-16"
+          >
+            <motion.div
+              initial={{ scale: 0.9 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium mb-2"
+            >
+              <Sparkles className="h-4 w-4" />
+              Free URL Shortener
+            </motion.div>
+            
+            <h1 className="text-5xl md:text-7xl font-bold tracking-tight leading-tight" data-testid="heading-main">
+              <span className="bg-gradient-to-r from-foreground via-foreground to-foreground/80 bg-clip-text text-transparent">
+                Shorten Links,
+              </span>
+              <br />
+              <span className="bg-gradient-to-r from-primary via-primary to-primary/70 bg-clip-text text-transparent">
+                Share Anywhere
+              </span>
+            </h1>
+            
+            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+              Transform long, unwieldy URLs into short, shareable links in seconds.
+              <span className="block mt-2 font-medium text-foreground/80">No sign-up required to get started.</span>
+            </p>
           </motion.div>
-          
-          <h1 className="text-5xl md:text-6xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent" data-testid="heading-main">
-            Shorten Links,
-            <br />
-            <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-              Share Anywhere
-            </span>
-          </h1>
-          
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Transform long, unwieldy URLs into short, shareable links in seconds.
-            No sign-up required to get started.
-          </p>
-        </motion.div>
 
         {/* AdSense Banner - Top */}
         <motion.div
@@ -175,10 +184,10 @@ export default function Landing() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="max-w-4xl mx-auto mb-12"
+          className="max-w-4xl mx-auto mb-16"
         >
-          <Card className="border-2 shadow-2xl bg-card/50 backdrop-blur-sm">
-            <CardContent className="p-8">
+          <Card className="border-2 shadow-2xl bg-card/80 backdrop-blur-md border-primary/20">
+            <CardContent className="p-6 md:p-10">
               <URLShortenerForm 
                 onShorten={handleShorten} 
                 isLoading={shortenMutation.isPending}
@@ -217,7 +226,7 @@ export default function Landing() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.3 }}
-          className="grid md:grid-cols-3 gap-6 mb-12"
+          className="grid md:grid-cols-3 gap-6 mb-16"
         >
           {features.map((feature, index) => (
             <motion.div
@@ -226,13 +235,13 @@ export default function Landing() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.4 + index * 0.1 }}
             >
-              <Card className="hover-elevate h-full border-border/50">
-                <CardContent className="p-6 flex flex-col items-center text-center space-y-3">
-                  <div className="p-3 bg-primary/10 rounded-full">
-                    <feature.icon className="h-6 w-6 text-primary" />
+              <Card className="hover-elevate h-full border-primary/20 bg-card/60 backdrop-blur-sm group">
+                <CardContent className="p-6 flex flex-col items-center text-center space-y-4">
+                  <div className="p-4 bg-gradient-to-br from-primary/20 to-primary/10 rounded-2xl group-hover:from-primary/30 group-hover:to-primary/20 transition-colors">
+                    <feature.icon className="h-7 w-7 text-primary" />
                   </div>
                   <h3 className="font-semibold text-lg">{feature.title}</h3>
-                  <p className="text-sm text-muted-foreground">{feature.description}</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{feature.description}</p>
                 </CardContent>
               </Card>
             </motion.div>
@@ -244,22 +253,32 @@ export default function Landing() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.7 }}
-          className="text-center bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 rounded-2xl p-8 mb-12"
+          className="text-center relative overflow-hidden rounded-3xl p-12 mb-12"
         >
-          <Link2 className="h-12 w-12 text-primary mx-auto mb-4" />
-          <h3 className="text-2xl font-semibold mb-3">Want more control?</h3>
-          <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
-            Sign up to manage all your links in one place, track clicks, edit aliases, and more.
-          </p>
-          <Button
-            size="lg"
-            onClick={() => window.location.href = '/api/login'}
-            className="gap-2"
-            data-testid="link-signup"
-          >
-            <LogIn className="h-5 w-5" />
-            Get Started for Free
-          </Button>
+          {/* Gradient background */}
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/20 via-primary/10 to-primary/20 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-gradient-to-br from-transparent via-primary/5 to-transparent" />
+          
+          <div className="relative z-10">
+            <div className="inline-flex p-4 bg-primary/10 rounded-2xl mb-6">
+              <Link2 className="h-10 w-10 text-primary" />
+            </div>
+            <h3 className="text-3xl md:text-4xl font-bold mb-4 bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text text-transparent">
+              Want more control?
+            </h3>
+            <p className="text-base md:text-lg text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
+              Sign up to manage all your links in one place, track clicks with detailed analytics, customize aliases, and unlock powerful features.
+            </p>
+            <Button
+              size="lg"
+              onClick={() => window.location.href = '/api/login'}
+              className="gap-2 text-base px-8 py-6 shadow-lg hover:shadow-xl transition-shadow"
+              data-testid="link-signup"
+            >
+              <LogIn className="h-5 w-5" />
+              Get Started for Free
+            </Button>
+          </div>
         </motion.div>
 
         {/* Recent URLs */}
@@ -273,7 +292,8 @@ export default function Landing() {
             <RecentURLsList urls={recentUrls} />
           </motion.div>
         )}
-      </main>
+        </main>
+      </div>
     </div>
   );
 }
