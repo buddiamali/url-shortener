@@ -28,13 +28,11 @@ export default function AdminSettings() {
 
   const updateSettingsMutation = useMutation({
     mutationFn: async (settings: Record<string, string>) => {
-      return await apiRequest("/api/admin/settings", {
-        method: "PUT",
-        body: settings,
-      });
+      return await apiRequest("PUT", "/api/admin/settings", settings);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/settings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/settings/public"] });
       toast({
         title: "Settings updated",
         description: "Your ad settings have been saved successfully.",

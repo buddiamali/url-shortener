@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, useContext, useEffect, ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
 interface AdSenseContextType {
   publisherId: string | null;
@@ -15,48 +16,36 @@ export function useAdSenseContext() {
 }
 
 export function AdSenseProvider({ children }: { children: ReactNode }) {
-  const [publisherId, setPublisherId] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data: settings, isLoading } = useQuery<{
+    adsenseEnabled: boolean;
+    adsensePublisherId: string | null;
+  }>({
+    queryKey: ['/api/settings/public'],
+    refetchInterval: 30000, // Refetch every 30 seconds for updates
+  });
+
+  const publisherId = settings?.adsenseEnabled && settings?.adsensePublisherId 
+    ? settings.adsensePublisherId 
+    : null;
 
   useEffect(() => {
-    fetch('/api/settings/public')
-      .then(res => res.json())
-      .then(data => {
-        if (data.adsenseEnabled && data.adsensePublisherId) {
-          setPublisherId(data.adsensePublisherId);
-        }
-        setIsLoading(false);
-      })
-      .catch(err => {
-        console.error('Failed to fetch AdSense config:', err);
-        setIsLoading(false);
-      });
-  }, []);
-
-  useEffect(() => {
-    if (!publisherId) {
-      return;
-    }
-
-    // Check if script already exists
     const existingScript = document.querySelector(`script[src*="adsbygoogle"]`);
-    if (existingScript) {
-      return;
-    }
-
-    // Create and append AdSense script
-    const script = document.createElement('script');
-    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${publisherId}`;
-    script.async = true;
-    script.crossOrigin = 'anonymous';
-    document.head.appendChild(script);
-
-    return () => {
-      const scriptToRemove = document.querySelector(`script[src*="adsbygoogle"]`);
-      if (scriptToRemove) {
-        scriptToRemove.remove();
+    
+    if (publisherId && !existingScript) {
+      // Add AdSense script when enabled
+      const script = document.createElement('script');
+      script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${publisherId}`;
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      document.head.appendChild(script);
+    } else if (!publisherId && existingScript) {
+      // Remove AdSense script when disabled
+      existingScript.remove();
+      // Clear adsbygoogle array
+      if (window.adsbygoogle) {
+        window.adsbygoogle.length = 0;
       }
-    };
+    }
   }, [publisherId]);
 
   return (
