@@ -28,6 +28,13 @@ This is a full-stack JavaScript URL shortener built with:
 - ✅ **Bulk Shortening** - Create multiple short links at once
 - ✅ **Automatic Login** - Google, GitHub, X (Twitter), Apple, or email/password
 
+### Admin Users
+- ✅ **Admin Dashboard** - Platform-wide analytics (total users, URLs, clicks)
+- ✅ **User Management** - Grant/revoke admin access for any user
+- ✅ **Link Management** - View and delete any link in the system
+- ✅ **Recent Activity** - Monitor recent users and links created
+- ✅ **Role-based Access Control** - Protected admin routes and UI
+
 ### General Features
 - ✅ Permanent shortened links that never expire
 - ✅ One-click copy functionality with visual feedback
@@ -43,6 +50,7 @@ This is a full-stack JavaScript URL shortener built with:
   - `id` (varchar, UUID): Primary key
   - `email` (varchar, unique): User email
   - `firstName`, `lastName`, `profileImageUrl` (varchar): User profile data
+  - `isAdmin` (integer, default 0): Admin status (0 = user, 1 = admin)
   - `createdAt`, `updatedAt` (timestamp): Timestamps
 
 - **sessions table**: Session storage (required for Replit Auth)
@@ -106,6 +114,19 @@ This is a full-stack JavaScript URL shortener built with:
   
 - **GET /api/qrcode/:shortCode**: Generates QR code
   - Returns PNG image (300x300px) with download headers
+
+- **Admin Routes** (require admin access via `isAdmin` middleware)
+  - **GET /api/admin/stats**: Get platform-wide statistics
+    - Returns: total users, total URLs, total clicks, recent users, recent URLs
+  - **GET /api/admin/users**: Get all users
+    - Returns list of all registered users
+  - **GET /api/admin/urls**: Get all URLs
+    - Returns list of all shortened URLs (including anonymous)
+  - **PATCH /api/admin/users/:userId/admin**: Update user admin status
+    - Request body: `{ isAdmin: boolean }`
+    - Grants or revokes admin access
+  - **DELETE /api/admin/urls/:urlId**: Delete any URL
+    - Admin can delete any link regardless of ownership
   
 - **GET /:shortCode**: Redirects to original URL
   - Tracks clicks asynchronously
@@ -205,6 +226,17 @@ Based on architect review, consider adding:
 5. Cross-user access regression tests
 
 ## Recent Changes
+
+### 2025-10-15 (Night)
+- **Added Admin Panel**: Comprehensive administrative interface for platform management
+  - **Admin Dashboard**: Platform-wide analytics showing total users, total URLs, total clicks, recent activity
+  - **User Management**: View all users, grant/revoke admin access with confirmation dialogs
+  - **Link Management**: View all shortened URLs, delete any link regardless of ownership
+  - **Role-based Access Control**: isAdmin middleware protecting admin routes, admin navigation in UI
+  - **Database Schema**: Added isAdmin field to users table
+  - **Admin Routes**: GET /api/admin/stats, /api/admin/users, /api/admin/urls, PATCH /api/admin/users/:userId/admin, DELETE /api/admin/urls/:urlId
+  - **Admin Pages**: AdminDashboard, AdminUsers, AdminLinks with modern UI matching app design
+  - **Admin Navigation**: Header and AdminLayout components with tab navigation for admin sections
 
 ### 2025-10-15 (Evening)
 - **Complete UI/UX Redesign**: Modernized the entire application interface
