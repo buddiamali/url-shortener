@@ -22,7 +22,7 @@ The application features a modern, polished design with a primary purple color s
 ### Feature Specifications
 -   **Anonymous Users**: Instant shortening, custom slugs, QR codes, session-based recent URLs, bulk shortening (up to 50 URLs).
 -   **Authenticated Users**: User Dashboard, link management (edit/delete), click tracking, persistent links, bulk shortening, automatic login, detailed link analytics with visualizations.
--   **Admin Users**: Admin Dashboard (platform analytics, user/link management, ad management), role-based access control, Settings page for configuring Google AdSense, custom code injection (header/footer/GTM), site branding customization (name/logo/favicon), access to all link analytics.
+-   **Admin Users**: Admin Dashboard (platform analytics, user/link management, ad management), role-based access control, Settings page with tabbed interface (Branding, SEO, Code Injection, Advertising) for configuring Google AdSense, custom code injection (header/footer/GTM), site branding customization (name/logo/favicon), SEO meta tags (description/keywords), access to all link analytics.
 -   **Advertising**: Dynamically configurable Google AdSense integration with admin controls to enable/disable ads and set publisher ID, real-time updates without page reload.
 -   **Code Injection**: Admin-controlled custom code injection system for header scripts, footer scripts, and Google Tag Manager integration; supports meta tags, analytics, chat widgets, and tracking pixels.
 -   **Site Branding**: Admin can customize site name (displayed in header and browser title), logo URL (header image), and favicon URL (browser tab icon); changes apply site-wide instantly.
@@ -34,7 +34,7 @@ The application features a modern, polished design with a primary purple color s
     -   `users`: Stores user accounts, `isAdmin` status.
     -   `sessions`: Stores session data for authentication.
     -   `urls`: Stores shortened URLs, original URL, `userId` (nullable), `clicks`.
-    -   `settings`: Stores platform configuration (key-value pairs) including AdSense settings.
+    -   `settings`: Stores platform configuration (key-value pairs) including AdSense settings, SEO meta tags, code injection, and branding.
     -   `analytics`: Stores detailed click data (IP, geolocation, device info, browser, OS, referrer, timestamp).
 -   **Authentication**: Replit Auth for secure user management, `isAuthenticated` middleware for protected routes.
 -   **Storage**: `IStorage` interface with `DatabaseStorage` (PostgreSQL) implementation for all data operations.
@@ -44,6 +44,7 @@ The application features a modern, polished design with a primary purple color s
 -   **Analytics System**: Real-time click tracking with ua-parser-js for device/browser detection, geoip-lite for IP geolocation, aggregated analytics summaries, interactive data visualizations using Recharts.
 -   **Code Injection System**: CodeInjection component uses React useEffect hooks to dynamically inject admin-configured header code (into `<head>`), footer code (before `</body>`), and Google Tag Manager scripts; automatic cleanup on unmount or setting changes; uses textContent for script execution.
 -   **Site Branding System**: SiteBranding component dynamically updates favicon and document title based on admin settings; Header component fetches public settings to display custom logo and site name with fallback to defaults; settings stored in database and served via public API.
+-   **SEO System**: Admin settings page includes SEO tab for configuring meta description and keywords; CodeInjection component dynamically injects/updates meta tags in document head based on public settings; preserves default meta tags when custom values are not set; real-time updates when settings change.
 
 ## External Dependencies
 -   **Database**: PostgreSQL (Neon-backed)
