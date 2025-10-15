@@ -10,7 +10,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // API route to shorten a URL
   app.post("/api/shorten", async (req, res) => {
     try {
-      console.log("POST /api/shorten - Request body:", req.body);
       const { originalUrl, customSlug } = req.body;
 
       if (!originalUrl || typeof originalUrl !== "string") {
@@ -136,10 +135,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Redirect route - must be last to not interfere with other routes
-  app.get("/:shortCode", async (req, res) => {
+  // Skip Vite dev server paths (starting with @, _, ., or special Vite paths)
+  app.get("/:shortCode", async (req, res, next) => {
+    const { shortCode } = req.params;
+    
+    // Skip Vite internal paths and static assets
+    if (shortCode.startsWith('@') || shortCode.startsWith('_') || shortCode.startsWith('.') || shortCode === 'src' || shortCode === 'node_modules' || shortCode === 'assets') {
+      return next();
+    }
+    
     try {
-      const { shortCode } = req.params;
-
       const url = await storage.getUrlByShortCode(shortCode);
 
       if (!url) {
