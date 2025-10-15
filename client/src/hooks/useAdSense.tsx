@@ -1,11 +1,26 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 export function useAdSense() {
+  const [publisherId, setPublisherId] = useState<string | null>(null);
+
   useEffect(() => {
-    const publisherId = import.meta.env.VITE_ADSENSE_PUBLISHER_ID;
-    
+    // Fetch publisher ID from config API
+    fetch('/api/config')
+      .then(res => res.json())
+      .then(data => {
+        if (data.adsensePublisherId) {
+          setPublisherId(data.adsensePublisherId);
+        } else {
+          console.warn('AdSense Publisher ID not configured');
+        }
+      })
+      .catch(err => {
+        console.error('Failed to fetch AdSense config:', err);
+      });
+  }, []);
+
+  useEffect(() => {
     if (!publisherId) {
-      console.warn('AdSense Publisher ID not found in environment variables');
       return;
     }
 
@@ -29,5 +44,7 @@ export function useAdSense() {
         scriptToRemove.remove();
       }
     };
-  }, []);
+  }, [publisherId]);
+
+  return publisherId;
 }

@@ -22,6 +22,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to fetch user" });
     }
   });
+
+  // Public config endpoint - provides non-sensitive configuration to the frontend
+  app.get('/api/config', (req, res) => {
+    res.json({
+      adsensePublisherId: process.env.ADSENSE_PUBLISHER_ID || null,
+    });
+  });
   // API route to shorten a URL (supports both anonymous and logged-in users)
   app.post("/api/shorten", async (req: any, res) => {
     try {
