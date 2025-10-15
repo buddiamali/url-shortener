@@ -1,4 +1,4 @@
-import { type Url, type InsertUrl, urls, users, type User, type UpsertUser } from "@shared/schema";
+import { type Url, type InsertUrl, urls, users, type User, type UpsertUser, settings, type Setting } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
@@ -27,6 +27,11 @@ export interface IStorage {
     recentUsers: User[];
     recentUrls: Url[];
   }>;
+  
+  // Settings operations
+  getSetting(key: string): Promise<Setting | undefined>;
+  getAllSettings(): Promise<Setting[]>;
+  updateSetting(key: string, value: string): Promise<Setting>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -165,6 +170,31 @@ export class DatabaseStorage implements IStorage {
       recentUsers,
       recentUrls,
     };
+  }
+
+  // Settings operations
+  async getSetting(key: string): Promise<Setting | undefined> {
+    const [setting] = await db
+      .select()
+      .from(settings)
+      .where(eq(settings.key, key));
+    return setting;
+  }
+
+  async getAllSettings(): Promise<Setting[]> {
+    return await db.select().from(settings);
+  }
+
+  async updateSetting(key: string, value: string): Promise<Setting> {
+    const [setting] = await db
+      .insert(settings)
+      .values({ key, value, updatedAt: new Date() })
+      .onConflictDoUpdate({
+        target: settings.key,
+        set: { value, updatedAt: new Date() },
+      })
+      .returning();
+    return setting;
   }
 }
 

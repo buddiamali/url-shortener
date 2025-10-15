@@ -375,6 +375,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin settings routes
+  app.get("/api/admin/settings", isAdmin, async (req, res) => {
+    try {
+      const settings = await storage.getAllSettings();
+      const settingsObj = settings.reduce((acc, setting) => {
+        acc[setting.key] = setting.value;
+        return acc;
+      }, {} as Record<string, string | null>);
+      res.json(settingsObj);
+    } catch (error) {
+      console.error("Error fetching settings:", error);
+      res.status(500).json({ error: "Failed to fetch settings" });
+    }
+  });
+
+  app.put("/api/admin/settings", isAdmin, async (req, res) => {
+    try {
+      const updates = req.body;
+      
+      if (typeof updates !== "object" || updates === null) {
+        return res.status(400).json({ error: "Invalid settings format" });
+      }
+
+      const results: Record<string, string | null> = {};
+      
+      for (const [key, value] of Object.entries(updates)) {
+        if (typeof value === "string") {
+          const setting = await storage.updateSetting(key, value);
+          results[key] = setting.value;
+        }
+      }
+
+      res.json(results);
+    } catch (error) {
+      console.error("Error updating settings:", error);
+      res.status(500).json({ error: "Failed to update settings" });
+    }
+  });
+
+  // Public settings endpoint (for non-sensitive settings like ad config)
+  app.get("/api/settings/public", async (req, res) => {
+    try {
+      const adsensePublisherId = await storage.getSetting("adsense_publisher_id");
+      const adsenseEnabled = await storage.getSetting("adsense_enabled");
+      
+      res.json({
+        adsensePublisherId: adsenseEnabled?.value === "true" ? adsensePublisherId?.value : null,
+        adsenseEnabled: adsenseEnabled?.value === "true",
+      });
+    } catch (error) {
+      console.error("Error fetching public settings:", error);
+      res.status(500).json({ error: "Failed to fetch settings" });
+    }
+  });
+
   // Redirect route - must be last to not interfere with other routes
   // Skip Vite dev server paths (starting with @, _, ., or special Vite paths)
   app.get("/:shortCode", async (req, res, next) => {
