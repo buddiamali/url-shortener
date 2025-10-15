@@ -504,8 +504,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/:shortCode", async (req, res, next) => {
     const { shortCode } = req.params;
     
-    // Skip Vite internal paths and static assets
-    if (shortCode.startsWith('@') || shortCode.startsWith('_') || shortCode.startsWith('.') || shortCode === 'src' || shortCode === 'node_modules' || shortCode === 'assets') {
+    // Skip Vite internal paths, API routes, auth routes, and static assets
+    if (shortCode.startsWith('@') || 
+        shortCode.startsWith('_') || 
+        shortCode.startsWith('.') || 
+        shortCode === 'src' || 
+        shortCode === 'node_modules' || 
+        shortCode === 'assets' ||
+        shortCode === 'api' ||
+        shortCode === 'login' ||
+        shortCode === 'logout' ||
+        shortCode === 'callback') {
       return next();
     }
     
@@ -533,7 +542,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const uaResult = parser.getResult();
           
           // Get referrer
-          const referrer = req.headers['referer'] || req.headers['referrer'];
+          const referrerHeader = req.headers['referer'] || req.headers['referrer'];
+          const referrer = Array.isArray(referrerHeader) ? referrerHeader[0] : referrerHeader;
 
           // Store analytics
           await storage.createAnalytics({

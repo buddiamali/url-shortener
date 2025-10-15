@@ -21,30 +21,24 @@ import NotFound from "@/pages/not-found";
 function Router() {
   const { isAuthenticated, isLoading, isAdmin } = useAuth();
 
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-muted-foreground">Loading...</div>
+      </div>
+    );
+  }
+
   return (
     <Switch>
-      {!isAuthenticated ? (
-        <>
-          <Route path="/" component={Landing} />
-          <Route path="/bulk" component={Bulk} />
-          {!isLoading && <Route component={NotFound} />}
-        </>
-      ) : (
-        <>
-          <Route path="/" component={Home} />
-          <Route path="/bulk" component={Bulk} />
-          <Route path="/stats/:urlId" component={LinkStats} />
-          {isAdmin && (
-            <>
-              <Route path="/admin" component={AdminDashboard} />
-              <Route path="/admin/users" component={AdminUsers} />
-              <Route path="/admin/links" component={AdminLinks} />
-              <Route path="/admin/settings" component={AdminSettings} />
-            </>
-          )}
-          <Route component={NotFound} />
-        </>
-      )}
+      <Route path="/">{isAuthenticated ? <Home /> : <Landing />}</Route>
+      <Route path="/bulk"><Bulk /></Route>
+      {isAuthenticated && <Route path="/stats/:urlId"><LinkStats /></Route>}
+      {isAuthenticated && isAdmin && <Route path="/admin"><AdminDashboard /></Route>}
+      {isAuthenticated && isAdmin && <Route path="/admin/users"><AdminUsers /></Route>}
+      {isAuthenticated && isAdmin && <Route path="/admin/links"><AdminLinks /></Route>}
+      {isAuthenticated && isAdmin && <Route path="/admin/settings"><AdminSettings /></Route>}
+      <Route><NotFound /></Route>
     </Switch>
   );
 }
