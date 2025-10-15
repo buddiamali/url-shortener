@@ -10,6 +10,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // API route to shorten a URL
   app.post("/api/shorten", async (req, res) => {
     try {
+      console.log("POST /api/shorten - Request body:", req.body);
       const { originalUrl, customSlug } = req.body;
 
       if (!originalUrl || typeof originalUrl !== "string") {
