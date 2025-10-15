@@ -1,0 +1,33 @@
+SES Removing unpermitted intrinsics lockdown-install.js:1:203117
+  Removing intrinsics.%DatePrototype%.toTemporalInstant lockdown-install.js:1:202962
+SES Removing unpermitted intrinsics lockdown-install.js:1:203117
+  Removing intrinsics.%DatePrototype%.toTemporalInstant lockdown-install.js:1:202962
+Partitioned cookie or storage access was provided to “https://googleads.g.doubleclick.net/pagead/html/r20251009/r20190131/zrt_lookup_fy2021.html” because it is loaded in the third-party context and dynamic state partitioning is enabled.
+contentscript.js:12:73141
+Shorten URL error: Error: 500: {"error":"Internal server error"}
+    d0 https://ad3a5659-6dce-4dbd-aa3c-f782f1214233.riker.prod.repl.run/assets/index-X9BOMiCQ.js:48
+index-X9BOMiCQ.js:206:13248
+Cookie warnings 4
+This page is in Quirks Mode. Page layout may be impacted. For Standards Mode use “<!DOCTYPE html>”.
+ads
+SES Removing unpermitted intrinsics lockdown-install.js:1:203117
+  Removing intrinsics.%DatePrototype%.toTemporalInstant lockdown-install.js:1:202962
+This page is in Quirks Mode. Page layout may be impacted. For Standards Mode use “<!DOCTYPE html>”.
+ads
+SES Removing unpermitted intrinsics lockdown-install.js:1:203117
+  Removing intrinsics.%DatePrototype%.toTemporalInstant lockdown-install.js:1:202962
+Partitioned cookie or storage access was provided to “https://googleads.g.doubleclick.net/pagead/ads?client=pub-1234567891234567&output=html&adk=1812271804&adf=3025194257&lmt=1760502368&plat=9%3A32776%2C16%3A8388608%2C17%3A32%2C24%3A32%2C25%3A32%2C30%3A1081344%2C32%3A32%2C41%3A32%2C42%3A32&format=0x0&url=https%3A%2F%2Fad3a5659-6dce-4dbd-aa3c-f782f1214233.riker.prod.repl.run%2F&pra=5&wgl=1&aihb=0&asro=0&aifxl=29_18~30_19&aiapm=0.1542&aiapmd=0.1423&aiapmi=0.16&aiapmid=1&aiact=0.5423&aiactd=0.7&aicct=0.7&aicctd=0.5799&ailct=0.5849&ailctd=0.65&aimart=4&aimartd=4&abgtt=6&dt=1760501754033&bpp=1&bdt=791&idt=47&shv=r20251009&mjsv=m202510090101&ptt=9&saldr=aa&abxe=1&cookie_enabled=1&eoidce=1&nras=1&correlator=2282576352556&frm=20&pv=2&u_tz=330&u_his=1&u_h=1080&u_w=1920&u_ah=1032&u_aw=1920&u_cd=24&u_sd=1&adx=-12245933&ady=-12245933&biw=1869&bih=919&scr_x=0&scr_y=0&eid=31095077%2C31095210%2C31095217%2C42532523%2C95373012%2C95374047%2C42533294&oid=2&pvsid=7010475103438358&tmod=1619312517&uas=0&nvt=1&fsapi=1&ref=https%3A%2F%2Freplit.com%2F&fc=1920&brdim=-8%2C-8%2C-8%2C-8%2C1920%2C0%2C1936%2C1048%2C1869%2C919&vis=1&rsz=%7C%7Cs%7C&abl=NS&fu=32768&bc=31&plas=356x721_l%7C356x721_r&bz=1.04&pgls=CAk.&ifi=1&uci=a!1&fsb=1&dtd=58” because it is loaded in the third-party context and dynamic state partitioning is enabled.
+contentscript.js:12:73141
+Partitioned cookie or storage access was provided to “https://googleads.g.doubleclick.net/pagead/ads?client=ca-pub-1234567891234567&output=html&h=90&slotname=1234567890&adk=2505604382&adf=3876739624&pi=t.ma~as.1234567890&w=894&fwrn=4&fwrnh=100&lmt=1760502368&rafmt=2&format=894x90&url=https%3A%2F%2Fad3a5659-6dce-4dbd-aa3c-f782f1214233.riker.prod.repl.run%2F&fwr=0&fwrattr=true&rpe=1&resp_fmts=2&wgl=1&aieuf=1&abgtt=6&dt=1760501754033&bpp=1&bdt=792&idt=62&shv=r20251009&mjsv=m202510090101&ptt=9&saldr=aa&abxe=1&cookie_enabled=1&eoidce=1&prev_fmts=0x0&nras=1&correlator=2282576352556&frm=20&pv=2&u_tz=330&u_his=1&u_h=1080&u_w=1920&u_ah=1032&u_aw=1920&u_cd=24&u_sd=1&adx=488&ady=482&biw=1869&bih=919&scr_x=0&scr_y=0&eid=31095077%2C31095210%2C31095217%2C42532523%2C95373012%2C95374047%2C42533294&oid=2&pvsid=7010475103438358&tmod=1619312517&uas=0&nvt=1&ref=https%3A%2F%2Freplit.com%2F&fc=1920&brdim=-8%2C-8%2C-8%2C-8%2C1920%2C0%2C1936%2C1048%2C1869%2C919&vis=1&rsz=%7C%7CoeE%7C&abl=CS&pfx=0&fu=128&bc=31&plas=356x721_l%7C356x721_r&bz=1.04&pgls=CAk.&ifi=2&uci=a!2&fsb=1&dtd=66” because it is loaded in the third-party context and dynamic state partitioning is enabled.
+contentscript.js:12:73141
+SES Removing unpermitted intrinsics lockdown-install.js:1:203117
+  Removing intrinsics.%DatePrototype%.toTemporalInstant lockdown-install.js:1:202962
+Content-Security-Policy warnings 4
+Partitioned cookie or storage access was provided to “https://ep2.adtrafficquality.google/sodar/sodar2/237/runner.html” because it is loaded in the third-party context and dynamic state partitioning is enabled.
+autofill.js:1607:7
+SES Removing unpermitted intrinsics lockdown-install.js:1:203117
+  Removing intrinsics.%DatePrototype%.toTemporalInstant lockdown-install.js:1:202962
+Partitioned cookie or storage access was provided to “https://www.google.com/recaptcha/api2/aframe” because it is loaded in the third-party context and dynamic state partitioning is enabled.
+autofill.js:1607:7
+A resource is blocked by OpaqueResponseBlocking, please check browser console for details. sodar
+A resource is blocked by OpaqueResponseBlocking, please check browser console for details. sodar
