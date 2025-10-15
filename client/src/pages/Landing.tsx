@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import URLShortenerForm from "@/components/URLShortenerForm";
 import ShortenedURLDisplay from "@/components/ShortenedURLDisplay";
 import RecentURLsList, { type ShortenedURL } from "@/components/RecentURLsList";
+import AdSenseBanner from "@/components/AdSenseBanner";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -154,6 +155,21 @@ export default function Landing() {
           </p>
         </motion.div>
 
+        {/* AdSense Banner - Top */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.15 }}
+          className="max-w-4xl mx-auto mb-8"
+        >
+          <AdSenseBanner 
+            adSlot="1234567890"
+            adFormat="horizontal"
+            className="rounded-lg overflow-hidden border border-border/50 bg-muted/20 backdrop-blur-sm"
+            style={{ minHeight: '90px' }}
+          />
+        </motion.div>
+
         {/* URL Shortener Form */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -180,6 +196,16 @@ export default function Landing() {
                     originalUrl={currentShortened.originalUrl}
                     shortCode={currentShortened.shortCode}
                   />
+                  
+                  {/* AdSense Banner - After Result */}
+                  <div className="mt-6">
+                    <AdSenseBanner 
+                      adSlot="9876543210"
+                      adFormat="auto"
+                      className="rounded-lg overflow-hidden border border-border/50 bg-muted/20 backdrop-blur-sm"
+                      style={{ minHeight: '100px' }}
+                    />
+                  </div>
                 </motion.div>
               )}
             </CardContent>
