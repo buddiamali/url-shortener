@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupAuth, isAuthenticated } from "./localAuth";
 import { isAdmin } from "./adminMiddleware";
 import { nanoid } from "nanoid";
 import { insertUrlSchema } from "@shared/schema";
@@ -17,9 +17,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes - get current user
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
+      // req.user is now the full User object from local auth
+      res.json(req.user);
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
@@ -49,7 +48,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Get userId if user is authenticated
-      const userId = req.isAuthenticated() ? req.user.claims.sub : null;
+      const userId = req.isAuthenticated() ? req.user.id : null;
 
       let shortCode: string;
 
@@ -146,7 +145,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Maximum 50 URLs allowed at once" });
       }
 
-      const userId = req.isAuthenticated() ? req.user.claims.sub : null;
+      const userId = req.isAuthenticated() ? req.user.id : null;
       const results: any[] = [];
 
       for (const urlString of urlsArray) {
@@ -200,7 +199,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get user's URLs (protected)
   app.get("/api/my-urls", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const urls = await storage.getUserUrls(userId);
       res.json(urls);
     } catch (error) {
@@ -214,7 +213,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { id } = req.params;
       const { shortCode: newShortCode } = req.body;
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
 
       // Get the URL by ID to verify ownership
       const urls = await storage.getUserUrls(userId);
@@ -266,7 +265,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/urls/:id", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
 
       // Get the URL to verify ownership (need to modify this to get by ID)
       const urls = await storage.getUserUrls(userId);
@@ -452,7 +451,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/analytics/:urlId/summary", isAuthenticated, async (req: any, res) => {
     try {
       const { urlId } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
 
       // Verify that the URL belongs to the user (or user is admin)
       const url = await storage.getAllUrls().then(urls => urls.find(u => u.id === urlId));
@@ -477,7 +476,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/analytics/:urlId", isAuthenticated, async (req: any, res) => {
     try {
       const { urlId } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
 
       // Verify that the URL belongs to the user (or user is admin)
       const url = await storage.getAllUrls().then(urls => urls.find(u => u.id === urlId));
