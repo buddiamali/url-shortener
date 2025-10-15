@@ -1,7 +1,11 @@
 import { Link2 } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 
-export default function Header() {
+interface HeaderProps {
+  children?: React.ReactNode;
+}
+
+export default function Header({ children }: HeaderProps) {
   return (
     <header className="border-b border-border bg-background sticky top-0 z-50">
       <div className="container mx-auto px-4 py-4 flex items-center justify-between">
@@ -11,7 +15,10 @@ export default function Header() {
           </div>
           <h1 className="text-xl font-semibold">ShortLink</h1>
         </div>
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          {children}
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );
