@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { AdSenseProvider } from "@/contexts/AdSenseContext";
 import AdSenseScript from "@/components/AdSenseScript";
 import CodeInjection from "@/components/CodeInjection";
+import SiteBranding from "@/components/SiteBranding";
 import Landing from "@/pages/Landing";
 import Home from "@/pages/Home";
 import Bulk from "@/pages/Bulk";
@@ -54,6 +55,7 @@ function App() {
         <TooltipProvider>
           <AdSenseScript />
           <CodeInjection />
+          <SiteBranding />
           <Toaster />
           <Router />
         </TooltipProvider>
