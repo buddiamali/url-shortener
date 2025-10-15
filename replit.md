@@ -22,7 +22,8 @@ The application features a modern, polished design with a primary purple color s
 ### Feature Specifications
 -   **Anonymous Users**: Instant shortening, custom slugs, QR codes, session-based recent URLs, bulk shortening (up to 50 URLs).
 -   **Authenticated Users**: User Dashboard, link management (edit/delete), click tracking, persistent links, bulk shortening, automatic login.
--   **Admin Users**: Admin Dashboard (platform analytics, user/link management), role-based access control.
+-   **Admin Users**: Admin Dashboard (platform analytics, user/link management, ad management), role-based access control, Settings page for configuring Google AdSense.
+-   **Advertising**: Dynamically configurable Google AdSense integration with admin controls to enable/disable ads and set publisher ID, real-time updates without page reload.
 -   **General**: Permanent links, one-click copy, 301 redirects, responsive design, dark mode, URL/slug validation.
 
 ### System Design Choices
@@ -30,10 +31,12 @@ The application features a modern, polished design with a primary purple color s
     -   `users`: Stores user accounts, `isAdmin` status.
     -   `sessions`: Stores session data for authentication.
     -   `urls`: Stores shortened URLs, original URL, `userId` (nullable), `clicks`.
+    -   `settings`: Stores platform configuration (key-value pairs) including AdSense settings.
 -   **Authentication**: Replit Auth for secure user management, `isAuthenticated` middleware for protected routes.
 -   **Storage**: `IStorage` interface with `DatabaseStorage` (PostgreSQL) implementation for all data operations.
--   **API Routes**: Comprehensive RESTful API for auth, URL shortening (single/bulk), user-specific links, QR generation, and admin functions.
+-   **API Routes**: Comprehensive RESTful API for auth, URL shortening (single/bulk), user-specific links, QR generation, admin functions, and settings management.
 -   **Redirects**: `/:shortCode` endpoint handles 301 redirects and asynchronous click tracking.
+-   **Advertising System**: AdSense integration with database-driven configuration, React Query for reactive updates, and dynamic script loading/unloading based on admin settings.
 
 ## External Dependencies
 -   **Database**: PostgreSQL (Neon-backed)
@@ -44,3 +47,4 @@ The application features a modern, polished design with a primary purple color s
 -   **Styling**: Tailwind CSS
 -   **Animations**: Framer Motion
 -   **QR Code Generation**: `qrcode` npm library
+-   **Advertising**: Google AdSense via `@ctrl/react-adsense`
