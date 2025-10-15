@@ -21,9 +21,10 @@ The application features a modern, polished design with a primary purple color s
 
 ### Feature Specifications
 -   **Anonymous Users**: Instant shortening, custom slugs, QR codes, session-based recent URLs, bulk shortening (up to 50 URLs).
--   **Authenticated Users**: User Dashboard, link management (edit/delete), click tracking, persistent links, bulk shortening, automatic login.
--   **Admin Users**: Admin Dashboard (platform analytics, user/link management, ad management), role-based access control, Settings page for configuring Google AdSense.
+-   **Authenticated Users**: User Dashboard, link management (edit/delete), click tracking, persistent links, bulk shortening, automatic login, detailed link analytics with visualizations.
+-   **Admin Users**: Admin Dashboard (platform analytics, user/link management, ad management), role-based access control, Settings page for configuring Google AdSense, access to all link analytics.
 -   **Advertising**: Dynamically configurable Google AdSense integration with admin controls to enable/disable ads and set publisher ID, real-time updates without page reload.
+-   **Analytics**: Comprehensive click tracking with geographic location, device type, browser, OS, referrer data; real-time analytics dashboard with interactive charts (time series, pie charts, bar charts).
 -   **General**: Permanent links, one-click copy, 301 redirects, responsive design, dark mode, URL/slug validation.
 
 ### System Design Choices
@@ -32,11 +33,13 @@ The application features a modern, polished design with a primary purple color s
     -   `sessions`: Stores session data for authentication.
     -   `urls`: Stores shortened URLs, original URL, `userId` (nullable), `clicks`.
     -   `settings`: Stores platform configuration (key-value pairs) including AdSense settings.
+    -   `analytics`: Stores detailed click data (IP, geolocation, device info, browser, OS, referrer, timestamp).
 -   **Authentication**: Replit Auth for secure user management, `isAuthenticated` middleware for protected routes.
 -   **Storage**: `IStorage` interface with `DatabaseStorage` (PostgreSQL) implementation for all data operations.
--   **API Routes**: Comprehensive RESTful API for auth, URL shortening (single/bulk), user-specific links, QR generation, admin functions, and settings management.
--   **Redirects**: `/:shortCode` endpoint handles 301 redirects and asynchronous click tracking.
+-   **API Routes**: Comprehensive RESTful API for auth, URL shortening (single/bulk), user-specific links, QR generation, admin functions, settings management, and analytics retrieval.
+-   **Redirects**: `/:shortCode` endpoint handles 301 redirects with asynchronous detailed analytics capture (IP geolocation, user-agent parsing, device detection).
 -   **Advertising System**: AdSense integration with database-driven configuration, React Query for reactive updates, and dynamic script loading/unloading based on admin settings.
+-   **Analytics System**: Real-time click tracking with ua-parser-js for device/browser detection, geoip-lite for IP geolocation, aggregated analytics summaries, interactive data visualizations using Recharts.
 
 ## External Dependencies
 -   **Database**: PostgreSQL (Neon-backed)
@@ -48,3 +51,4 @@ The application features a modern, polished design with a primary purple color s
 -   **Animations**: Framer Motion
 -   **QR Code Generation**: `qrcode` npm library
 -   **Advertising**: Google AdSense via `@ctrl/react-adsense`
+-   **Analytics**: `ua-parser-js` for user-agent parsing, `geoip-lite` for IP geolocation, `recharts` for data visualization
