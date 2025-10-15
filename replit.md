@@ -22,8 +22,9 @@ The application features a modern, polished design with a primary purple color s
 ### Feature Specifications
 -   **Anonymous Users**: Instant shortening, custom slugs, QR codes, session-based recent URLs, bulk shortening (up to 50 URLs).
 -   **Authenticated Users**: User Dashboard, link management (edit/delete), click tracking, persistent links, bulk shortening, automatic login, detailed link analytics with visualizations.
--   **Admin Users**: Admin Dashboard (platform analytics, user/link management, ad management), role-based access control, Settings page for configuring Google AdSense, access to all link analytics.
+-   **Admin Users**: Admin Dashboard (platform analytics, user/link management, ad management), role-based access control, Settings page for configuring Google AdSense, custom code injection (header/footer/GTM), access to all link analytics.
 -   **Advertising**: Dynamically configurable Google AdSense integration with admin controls to enable/disable ads and set publisher ID, real-time updates without page reload.
+-   **Code Injection**: Admin-controlled custom code injection system for header scripts, footer scripts, and Google Tag Manager integration; supports meta tags, analytics, chat widgets, and tracking pixels.
 -   **Analytics**: Comprehensive click tracking with geographic location, device type, browser, OS, referrer data; real-time analytics dashboard with interactive charts (time series, pie charts, bar charts).
 -   **General**: Permanent links, one-click copy, 301 redirects, responsive design, dark mode, URL/slug validation.
 
@@ -40,6 +41,7 @@ The application features a modern, polished design with a primary purple color s
 -   **Redirects**: `/:shortCode` endpoint handles 301 redirects with asynchronous detailed analytics capture (IP geolocation, user-agent parsing, device detection).
 -   **Advertising System**: AdSense integration with database-driven configuration, React Query for reactive updates, and dynamic script loading/unloading based on admin settings.
 -   **Analytics System**: Real-time click tracking with ua-parser-js for device/browser detection, geoip-lite for IP geolocation, aggregated analytics summaries, interactive data visualizations using Recharts.
+-   **Code Injection System**: CodeInjection component uses React useEffect hooks to dynamically inject admin-configured header code (into `<head>`), footer code (before `</body>`), and Google Tag Manager scripts; automatic cleanup on unmount or setting changes; uses textContent for script execution.
 
 ## External Dependencies
 -   **Database**: PostgreSQL (Neon-backed)
