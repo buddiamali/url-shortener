@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { useAdSenseContext } from "@/contexts/AdSenseContext";
 
 interface AdSenseBannerProps {
   adSlot: string;
@@ -14,31 +15,18 @@ export default function AdSenseBanner({
   style = {}
 }: AdSenseBannerProps) {
   const adRef = useRef<HTMLDivElement>(null);
-  const [publisherId, setPublisherId] = useState<string | null>(null);
+  const { publisherId } = useAdSenseContext();
 
   useEffect(() => {
-    // Fetch publisher ID from config API
-    fetch('/api/config')
-      .then(res => res.json())
-      .then(data => {
-        if (data.adsensePublisherId) {
-          setPublisherId(data.adsensePublisherId);
-        }
-      })
-      .catch(err => {
-        console.error('Failed to fetch AdSense config:', err);
-      });
-  }, []);
-
-  useEffect(() => {
-    if (!publisherId) {
+    if (!publisherId || !adRef.current) {
       return;
     }
 
     try {
-      if (window.adsbygoogle && adRef.current) {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      }
+      // Initialize adsbygoogle array if it doesn't exist
+      window.adsbygoogle = window.adsbygoogle || [];
+      // Push the ad slot configuration
+      window.adsbygoogle.push({});
     } catch (error) {
       console.error('AdSense error:', error);
     }
