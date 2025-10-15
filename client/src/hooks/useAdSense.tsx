@@ -46,5 +46,4 @@ export function useAdSense() {
     };
   }, [publisherId]);
 
-  return publisherId;
 }
