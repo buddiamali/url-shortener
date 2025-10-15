@@ -424,6 +424,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const headerCode = await storage.getSetting("header_code");
       const footerCode = await storage.getSetting("footer_code");
       const gtmCode = await storage.getSetting("gtm_code");
+      const siteName = await storage.getSetting("site_name");
+      const logoUrl = await storage.getSetting("logo_url");
+      const faviconUrl = await storage.getSetting("favicon_url");
       
       res.json({
         adsensePublisherId: adsenseEnabled?.value === "true" ? adsensePublisherId?.value : null,
@@ -431,6 +434,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         headerCode: headerCode?.value || "",
         footerCode: footerCode?.value || "",
         gtmCode: gtmCode?.value || "",
+        siteName: siteName?.value || "ShortLink",
+        logoUrl: logoUrl?.value || "",
+        faviconUrl: faviconUrl?.value || "",
       });
     } catch (error) {
       console.error("Error fetching public settings:", error);
