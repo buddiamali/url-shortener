@@ -11,6 +11,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { LogIn, Link2, Zap, Shield, BarChart3, Sparkles } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { Link } from "wouter";
 
 interface ShortenResponse {
   shortCode: string;
@@ -119,15 +120,16 @@ export default function Landing() {
 
       <div className="relative z-10">
         <Header>
-          <Button
-            onClick={() => window.location.href = '/api/login'}
-            variant="outline"
-            data-testid="button-login"
-            className="gap-2"
-          >
-            <LogIn className="h-4 w-4" />
-            Log In
-          </Button>
+          <Link href="/login">
+            <Button
+              variant="outline"
+              data-testid="button-login"
+              className="gap-2"
+            >
+              <LogIn className="h-4 w-4" />
+              Log In
+            </Button>
+          </Link>
         </Header>
         
         <main className="container mx-auto px-4 py-12 md:py-20 max-w-6xl">
@@ -269,15 +271,16 @@ export default function Landing() {
             <p className="text-base md:text-lg text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
               Sign up to manage all your links in one place, track clicks with detailed analytics, customize aliases, and unlock powerful features.
             </p>
-            <Button
-              size="lg"
-              onClick={() => window.location.href = '/api/login'}
-              className="gap-2 text-base px-8 py-6 shadow-lg hover:shadow-xl transition-shadow"
-              data-testid="link-signup"
-            >
-              <LogIn className="h-5 w-5" />
-              Get Started for Free
-            </Button>
+            <Link href="/register">
+              <Button
+                size="lg"
+                className="gap-2 text-base px-8 py-6 shadow-lg hover:shadow-xl transition-shadow"
+                data-testid="link-signup"
+              >
+                <LogIn className="h-5 w-5" />
+                Get Started for Free
+              </Button>
+            </Link>
           </div>
         </motion.div>
 

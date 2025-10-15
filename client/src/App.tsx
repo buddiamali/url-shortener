@@ -9,6 +9,8 @@ import AdSenseScript from "@/components/AdSenseScript";
 import CodeInjection from "@/components/CodeInjection";
 import SiteBranding from "@/components/SiteBranding";
 import Landing from "@/pages/Landing";
+import Login from "@/pages/Login";
+import Register from "@/pages/Register";
 import Home from "@/pages/Home";
 import Bulk from "@/pages/Bulk";
 import LinkStats from "@/pages/LinkStats";
@@ -32,6 +34,8 @@ function Router() {
   return (
     <Switch>
       <Route path="/">{isAuthenticated ? <Home /> : <Landing />}</Route>
+      <Route path="/login"><Login /></Route>
+      <Route path="/register"><Register /></Route>
       <Route path="/bulk"><Bulk /></Route>
       {isAuthenticated && <Route path="/stats/:urlId"><LinkStats /></Route>}
       {isAuthenticated && isAdmin && <Route path="/admin"><AdminDashboard /></Route>}
