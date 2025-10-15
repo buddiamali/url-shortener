@@ -1,14 +1,29 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 import { nanoid } from "nanoid";
 import { insertUrlSchema } from "@shared/schema";
 import { z } from "zod";
 import QRCode from "qrcode";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // API route to shorten a URL
-  app.post("/api/shorten", async (req, res) => {
+  // Setup authentication
+  await setupAuth(app);
+
+  // Auth routes - get current user
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+  // API route to shorten a URL (supports both anonymous and logged-in users)
+  app.post("/api/shorten", async (req: any, res) => {
     try {
       const { originalUrl, customSlug } = req.body;
 
@@ -22,6 +37,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } catch {
         return res.status(400).json({ error: "Invalid URL format" });
       }
+
+      // Get userId if user is authenticated
+      const userId = req.isAuthenticated() ? req.user.claims.sub : null;
 
       let shortCode: string;
 
@@ -82,10 +100,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Validate with schema
+      // Validate with schema and include userId if authenticated
       const validatedData = insertUrlSchema.parse({
         shortCode,
         originalUrl,
+        userId,
       });
 
       const url = await storage.createUrl(validatedData);
@@ -101,6 +120,161 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Invalid data format" });
       }
       return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Bulk URL shortening endpoint
+  app.post("/api/bulk-shorten", async (req: any, res) => {
+    try {
+      const { urls: urlsArray } = req.body;
+
+      if (!Array.isArray(urlsArray) || urlsArray.length === 0) {
+        return res.status(400).json({ error: "URLs array is required" });
+      }
+
+      if (urlsArray.length > 50) {
+        return res.status(400).json({ error: "Maximum 50 URLs allowed at once" });
+      }
+
+      const userId = req.isAuthenticated() ? req.user.claims.sub : null;
+      const results: any[] = [];
+
+      for (const urlString of urlsArray) {
+        try {
+          // Validate URL format
+          new URL(urlString);
+
+          // Generate unique short code
+          let shortCode = nanoid(6);
+          let attempts = 0;
+          
+          while (await storage.getUrlByShortCode(shortCode) && attempts < 10) {
+            shortCode = nanoid(6);
+            attempts++;
+          }
+
+          if (attempts >= 10) {
+            results.push({ 
+              originalUrl: urlString, 
+              error: "Failed to generate unique code" 
+            });
+            continue;
+          }
+
+          const url = await storage.createUrl({
+            shortCode,
+            originalUrl: urlString,
+            userId,
+          });
+
+          results.push({
+            shortCode: url.shortCode,
+            shortUrl: `${req.protocol}://${req.get('host')}/${url.shortCode}`,
+            originalUrl: url.originalUrl,
+          });
+        } catch (error) {
+          results.push({ 
+            originalUrl: urlString, 
+            error: "Invalid URL format" 
+          });
+        }
+      }
+
+      return res.json({ results });
+    } catch (error) {
+      console.error("Error bulk shortening:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Get user's URLs (protected)
+  app.get("/api/my-urls", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const urls = await storage.getUserUrls(userId);
+      res.json(urls);
+    } catch (error) {
+      console.error("Error fetching user URLs:", error);
+      res.status(500).json({ error: "Failed to fetch URLs" });
+    }
+  });
+
+  // Update URL alias (protected)
+  app.patch("/api/urls/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const { shortCode: newShortCode } = req.body;
+      const userId = req.user.claims.sub;
+
+      // Get the URL by ID to verify ownership
+      const urls = await storage.getUserUrls(userId);
+      const url = urls.find(u => u.id === id);
+      
+      if (!url) {
+        return res.status(404).json({ error: "URL not found" });
+      }
+
+      if (url.userId !== userId) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+
+      // Validate new short code
+      if (!newShortCode || typeof newShortCode !== "string") {
+        return res.status(400).json({ error: "Short code is required" });
+      }
+
+      const slugRegex = /^[a-zA-Z0-9_-]+$/;
+      if (!slugRegex.test(newShortCode)) {
+        return res.status(400).json({ 
+          error: "Custom slug can only contain letters, numbers, hyphens, and underscores" 
+        });
+      }
+
+      if (newShortCode.length < 3 || newShortCode.length > 20) {
+        return res.status(400).json({ 
+          error: "Custom slug must be between 3 and 20 characters" 
+        });
+      }
+
+      // Check if new short code is already taken by another URL
+      const existing = await storage.getUrlByShortCode(newShortCode);
+      if (existing && existing.id !== id) {
+        return res.status(409).json({ 
+          error: "This custom slug is already taken" 
+        });
+      }
+
+      const updatedUrl = await storage.updateUrl(id, { shortCode: newShortCode });
+      res.json(updatedUrl);
+    } catch (error) {
+      console.error("Error updating URL:", error);
+      res.status(500).json({ error: "Failed to update URL" });
+    }
+  });
+
+  // Delete URL (protected)
+  app.delete("/api/urls/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = req.user.claims.sub;
+
+      // Get the URL to verify ownership (need to modify this to get by ID)
+      const urls = await storage.getUserUrls(userId);
+      const url = urls.find(u => u.id === id);
+      
+      if (!url) {
+        return res.status(404).json({ error: "URL not found" });
+      }
+
+      if (url.userId !== userId) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+
+      await storage.deleteUrl(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting URL:", error);
+      res.status(500).json({ error: "Failed to delete URL" });
     }
   });
 
@@ -150,6 +324,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!url) {
         return res.status(404).send("Short URL not found");
       }
+
+      // Track click asynchronously (don't wait for it)
+      storage.incrementClicks(shortCode).catch(err => {
+        console.error("Error tracking click:", err);
+      });
 
       return res.redirect(301, url.originalUrl);
     } catch (error) {
