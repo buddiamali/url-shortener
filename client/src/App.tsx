@@ -3,13 +3,28 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useAuth } from "@/hooks/useAuth";
+import Landing from "@/pages/Landing";
 import Home from "@/pages/Home";
+import Bulk from "@/pages/Bulk";
 import NotFound from "@/pages/not-found";
 
 function Router() {
+  const { isAuthenticated, isLoading } = useAuth();
+
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      {isLoading || !isAuthenticated ? (
+        <>
+          <Route path="/" component={Landing} />
+          <Route path="/bulk" component={Bulk} />
+        </>
+      ) : (
+        <>
+          <Route path="/" component={Home} />
+          <Route path="/bulk" component={Bulk} />
+        </>
+      )}
       <Route component={NotFound} />
     </Switch>
   );
