@@ -432,6 +432,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Analytics routes
+  app.get("/api/analytics/:urlId/summary", isAuthenticated, async (req: any, res) => {
+    try {
+      const { urlId } = req.params;
+      const userId = req.user.claims.sub;
+
+      // Verify that the URL belongs to the user (or user is admin)
+      const url = await storage.getAllUrls().then(urls => urls.find(u => u.id === urlId));
+      
+      if (!url) {
+        return res.status(404).json({ error: "URL not found" });
+      }
+
+      const user = await storage.getUser(userId);
+      if (url.userId !== userId && user?.isAdmin !== 1) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+
+      const summary = await storage.getAnalyticsSummary(urlId);
+      res.json(summary);
+    } catch (error) {
+      console.error("Error fetching analytics summary:", error);
+      res.status(500).json({ error: "Failed to fetch analytics" });
+    }
+  });
+
+  app.get("/api/analytics/:urlId", isAuthenticated, async (req: any, res) => {
+    try {
+      const { urlId } = req.params;
+      const userId = req.user.claims.sub;
+
+      // Verify that the URL belongs to the user (or user is admin)
+      const url = await storage.getAllUrls().then(urls => urls.find(u => u.id === urlId));
+      
+      if (!url) {
+        return res.status(404).json({ error: "URL not found" });
+      }
+
+      const user = await storage.getUser(userId);
+      if (url.userId !== userId && user?.isAdmin !== 1) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+
+      const analytics = await storage.getAnalyticsByUrlId(urlId);
+      res.json(analytics);
+    } catch (error) {
+      console.error("Error fetching analytics:", error);
+      res.status(500).json({ error: "Failed to fetch analytics" });
+    }
+  });
+
   // Redirect route - must be last to not interfere with other routes
   // Skip Vite dev server paths (starting with @, _, ., or special Vite paths)
   app.get("/:shortCode", async (req, res, next) => {
