@@ -47,3 +47,13 @@ export const insertUrlSchema = createInsertSchema(urls).omit({
 
 export type InsertUrl = z.infer<typeof insertUrlSchema>;
 export type Url = typeof urls.$inferSelect;
+
+// Settings table - stores platform configuration
+export const settings = pgTable("settings", {
+  key: varchar("key").primaryKey(),
+  value: text("value"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type Setting = typeof settings.$inferSelect;
+export type InsertSetting = typeof settings.$inferInsert;
