@@ -11,6 +11,7 @@ import Bulk from "@/pages/Bulk";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AdminUsers from "@/pages/AdminUsers";
 import AdminLinks from "@/pages/AdminLinks";
+import AdminSettings from "@/pages/AdminSettings";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -32,6 +33,7 @@ function Router() {
               <Route path="/admin" component={AdminDashboard} />
               <Route path="/admin/users" component={AdminUsers} />
               <Route path="/admin/links" component={AdminLinks} />
+              <Route path="/admin/settings" component={AdminSettings} />
             </>
           )}
         </>
