@@ -7,6 +7,8 @@ interface PublicSettings {
   headerCode: string;
   footerCode: string;
   gtmCode: string;
+  metaDescription: string;
+  metaKeywords: string;
 }
 
 export default function CodeInjection() {
@@ -96,6 +98,41 @@ export default function CodeInjection() {
       }
     };
   }, [data?.gtmCode]);
+
+  // Inject SEO meta tags
+  useEffect(() => {
+    // Update or create meta description
+    let metaDescription = document.querySelector('meta[name="description"]');
+    if (data?.metaDescription) {
+      if (!metaDescription) {
+        metaDescription = document.createElement("meta");
+        metaDescription.setAttribute("name", "description");
+        document.head.appendChild(metaDescription);
+      }
+      metaDescription.setAttribute("content", data.metaDescription);
+    } else if (metaDescription) {
+      metaDescription.remove();
+    }
+
+    // Update or create meta keywords
+    let metaKeywords = document.querySelector('meta[name="keywords"]');
+    if (data?.metaKeywords) {
+      if (!metaKeywords) {
+        metaKeywords = document.createElement("meta");
+        metaKeywords.setAttribute("name", "keywords");
+        document.head.appendChild(metaKeywords);
+      }
+      metaKeywords.setAttribute("content", data.metaKeywords);
+    } else if (metaKeywords) {
+      metaKeywords.remove();
+    }
+
+    // Cleanup function (optional, since we're updating existing meta tags)
+    return () => {
+      // We intentionally don't remove meta tags on cleanup
+      // as they should persist across component updates
+    };
+  }, [data?.metaDescription, data?.metaKeywords]);
 
   // This component doesn't render anything
   return null;
