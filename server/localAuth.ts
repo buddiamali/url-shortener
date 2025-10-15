@@ -6,6 +6,14 @@ import session from "express-session";
 import type { Express, RequestHandler } from "express";
 import connectPg from "connect-pg-simple";
 import { storage } from "./storage";
+import type { User } from "@shared/schema";
+
+// Helper function to strip sensitive fields from user object
+export function sanitizeUser(user: User | null): Omit<User, 'passwordHash'> | null {
+  if (!user) return null;
+  const { passwordHash, ...sanitizedUser } = user;
+  return sanitizedUser;
+}
 
 export function getSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
@@ -103,7 +111,7 @@ export async function setupAuth(app: Express) {
         if (err) {
           return res.status(500).json({ message: "Registration successful but login failed" });
         }
-        return res.json(user);
+        return res.json(sanitizeUser(user));
       });
     } catch (error) {
       console.error("Registration error:", error);
@@ -124,7 +132,7 @@ export async function setupAuth(app: Express) {
         if (loginErr) {
           return res.status(500).json({ message: "Login failed" });
         }
-        return res.json(user);
+        return res.json(sanitizeUser(user));
       });
     })(req, res, next);
   });
