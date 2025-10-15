@@ -101,30 +101,29 @@ export default function CodeInjection() {
 
   // Inject SEO meta tags
   useEffect(() => {
-    // Update or create meta description
-    let metaDescription = document.querySelector('meta[name="description"]');
-    if (data?.metaDescription) {
+    // Only run when data is loaded (not undefined)
+    if (!data) return;
+
+    // Update or create meta description only if admin has set a value
+    if (data.metaDescription) {
+      let metaDescription = document.querySelector('meta[name="description"]');
       if (!metaDescription) {
         metaDescription = document.createElement("meta");
         metaDescription.setAttribute("name", "description");
         document.head.appendChild(metaDescription);
       }
       metaDescription.setAttribute("content", data.metaDescription);
-    } else if (metaDescription) {
-      metaDescription.remove();
     }
 
-    // Update or create meta keywords
-    let metaKeywords = document.querySelector('meta[name="keywords"]');
-    if (data?.metaKeywords) {
+    // Update or create meta keywords only if admin has set a value
+    if (data.metaKeywords) {
+      let metaKeywords = document.querySelector('meta[name="keywords"]');
       if (!metaKeywords) {
         metaKeywords = document.createElement("meta");
         metaKeywords.setAttribute("name", "keywords");
         document.head.appendChild(metaKeywords);
       }
       metaKeywords.setAttribute("content", data.metaKeywords);
-    } else if (metaKeywords) {
-      metaKeywords.remove();
     }
 
     // Cleanup function (optional, since we're updating existing meta tags)
