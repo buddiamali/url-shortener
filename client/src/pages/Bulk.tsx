@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
+import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/hooks/useAuth";
 import Header from "@/components/Header";
 import { useToast } from "@/hooks/use-toast";
@@ -8,7 +9,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { LogIn, LogOut, ArrowLeft, Copy, Download, CheckCircle, XCircle } from "lucide-react";
+import { LogIn, LogOut, ArrowLeft, Copy, Download, CheckCircle, XCircle, Layers, Sparkles } from "lucide-react";
 
 interface BulkResult {
   shortCode?: string;
@@ -122,16 +123,21 @@ export default function Bulk() {
     });
   };
 
+  const urlCount = urlsText.split('\n').filter(url => url.trim().length > 0).length;
+  const successCount = results.filter(r => !r.error).length;
+  const errorCount = results.filter(r => r.error).length;
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
       <Header>
         {isAuthenticated ? (
           <Button
             onClick={() => window.location.href = '/api/logout'}
             variant="outline"
             data-testid="button-logout"
+            className="gap-2"
           >
-            <LogOut className="h-4 w-4 mr-2" />
+            <LogOut className="h-4 w-4" />
             Log Out
           </Button>
         ) : (
@@ -139,137 +145,201 @@ export default function Bulk() {
             onClick={() => window.location.href = '/api/login'}
             variant="outline"
             data-testid="button-login"
+            className="gap-2"
           >
-            <LogIn className="h-4 w-4 mr-2" />
+            <LogIn className="h-4 w-4" />
             Log In
           </Button>
         )}
       </Header>
 
-      <main className="container mx-auto px-4 py-12 max-w-4xl">
-        <div className="space-y-8">
+      <main className="container mx-auto px-4 py-12 max-w-6xl">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="space-y-8"
+        >
+          {/* Header */}
           <div className="flex items-center gap-4">
             <Link href={isAuthenticated ? "/" : "/"}>
-              <Button variant="outline" data-testid="button-back">
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Back
+              <Button variant="outline" size="icon">
+                <ArrowLeft className="h-4 w-4" />
               </Button>
             </Link>
-            <div>
-              <h2 className="text-3xl font-semibold" data-testid="heading-bulk">Bulk URL Shortener</h2>
-              <p className="text-muted-foreground mt-1">
-                Shorten multiple URLs at once. Enter one URL per line (max 50).
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-1">
+                <Layers className="h-6 w-6 text-primary" />
+                <h2 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent" data-testid="heading-bulk">
+                  Bulk URL Shortener
+                </h2>
+              </div>
+              <p className="text-muted-foreground">
+                Shorten up to 50 URLs at once. Enter one URL per line.
               </p>
             </div>
           </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Enter URLs</CardTitle>
-              <CardDescription>
-                Paste your URLs below, one per line
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <Textarea
-                value={urlsText}
-                onChange={(e) => setUrlsText(e.target.value)}
-                placeholder="https://example.com/very-long-url-1&#10;https://example.com/very-long-url-2&#10;https://example.com/very-long-url-3"
-                className="min-h-[200px] font-mono"
-                data-testid="textarea-urls"
-              />
-              <div className="flex items-center justify-between">
-                <p className="text-sm text-muted-foreground" data-testid="text-url-count">
-                  {urlsText.split('\n').filter(url => url.trim().length > 0).length} URLs
-                </p>
-                <Button
-                  onClick={handleBulkShorten}
-                  disabled={bulkShortenMutation.isPending}
-                  data-testid="button-shorten-all"
-                >
-                  {bulkShortenMutation.isPending ? "Shortening..." : "Shorten All"}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          {results.length > 0 && (
-            <Card>
+          {/* Input Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+          >
+            <Card className="border-2 shadow-2xl bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
               <CardHeader>
                 <div className="flex items-center justify-between">
-                  <CardTitle>Results</CardTitle>
-                  {results.filter(r => r.shortUrl).length > 0 && (
-                    <Button
-                      variant="outline"
-                      onClick={handleCopyAll}
-                      data-testid="button-copy-all"
-                    >
-                      <Copy className="h-4 w-4 mr-2" />
-                      Copy All Links
-                    </Button>
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <Sparkles className="h-5 w-5 text-primary" />
+                      Enter URLs
+                    </CardTitle>
+                    <CardDescription>
+                      Paste your URLs below, one per line
+                    </CardDescription>
+                  </div>
+                  {urlCount > 0 && (
+                    <div className="text-sm">
+                      <span className={`font-semibold ${urlCount > 50 ? 'text-destructive' : 'text-primary'}`}>
+                        {urlCount}
+                      </span>
+                      <span className="text-muted-foreground"> / 50 URLs</span>
+                    </div>
                   )}
                 </div>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {results.map((result, index) => (
-                    <div
-                      key={index}
-                      className={`p-4 rounded-lg border ${
-                        result.error ? 'border-destructive/50 bg-destructive/5' : 'border-border'
-                      }`}
-                      data-testid={`result-${index}`}
-                    >
-                      {result.error ? (
-                        <div className="flex items-start gap-3">
-                          <XCircle className="h-5 w-5 text-destructive mt-0.5" />
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-mono truncate text-muted-foreground">
-                              {result.originalUrl}
-                            </p>
-                            <p className="text-sm text-destructive mt-1" data-testid={`error-${index}`}>
-                              {result.error}
-                            </p>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="flex items-start gap-3">
-                          <CheckCircle className="h-5 w-5 text-green-500 mt-0.5" />
-                          <div className="flex-1 min-w-0">
-                            <p className="font-mono text-primary font-medium" data-testid={`short-url-${index}`}>
-                              short.link/{result.shortCode}
-                            </p>
-                            <p className="text-sm text-muted-foreground truncate mt-1">
-                              {result.originalUrl}
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleCopy(result.shortUrl!)}
-                              data-testid={`button-copy-${index}`}
-                            >
-                              <Copy className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => window.location.href = `/api/qrcode/${result.shortCode}`}
-                              data-testid={`button-qr-${index}`}
-                            >
-                              <Download className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
+              <CardContent className="space-y-4">
+                <Textarea
+                  placeholder="https://example.com/long-url-1&#10;https://example.com/long-url-2&#10;https://example.com/long-url-3"
+                  value={urlsText}
+                  onChange={(e) => setUrlsText(e.target.value)}
+                  rows={10}
+                  className="font-mono text-sm resize-none"
+                  data-testid="textarea-urls"
+                />
+                <Button
+                  onClick={handleBulkShorten}
+                  disabled={bulkShortenMutation.isPending || urlCount === 0 || urlCount > 50}
+                  className="w-full gap-2"
+                  size="lg"
+                  data-testid="button-shorten-all"
+                >
+                  {bulkShortenMutation.isPending ? (
+                    <>
+                      <div className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                      Shortening...
+                    </>
+                  ) : (
+                    <>
+                      <Layers className="h-5 w-5" />
+                      Shorten All URLs
+                    </>
+                  )}
+                </Button>
               </CardContent>
             </Card>
+          </motion.div>
+
+          {/* Results */}
+          {results.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <Card className="border-2 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle>Results</CardTitle>
+                      <CardDescription data-testid="text-success-count">
+                        {successCount > 0 && `Successfully shortened ${successCount} ${successCount === 1 ? 'URL' : 'URLs'}`}
+                        {errorCount > 0 && `, ${errorCount} failed`}
+                      </CardDescription>
+                    </div>
+                    {successCount > 0 && (
+                      <Button
+                        variant="outline"
+                        onClick={handleCopyAll}
+                        className="gap-2"
+                      >
+                        <Copy className="h-4 w-4" />
+                        Copy All
+                      </Button>
+                    )}
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <AnimatePresence mode="popLayout">
+                      {results.map((result, index) => (
+                        <motion.div
+                          key={`${result.originalUrl}-${index}`}
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: 20 }}
+                          transition={{ duration: 0.3, delay: index * 0.05 }}
+                          className={`p-4 rounded-lg border-2 ${
+                            result.error 
+                              ? 'bg-destructive/5 border-destructive/20' 
+                              : 'bg-primary/5 border-primary/20 hover-elevate'
+                          }`}
+                          data-testid={`card-result-${index}`}
+                        >
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="flex-1 min-w-0 space-y-2">
+                              <div className="flex items-start gap-2">
+                                {result.error ? (
+                                  <XCircle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+                                ) : (
+                                  <CheckCircle className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                                )}
+                                <div className="flex-1 min-w-0">
+                                  {result.shortUrl ? (
+                                    <p className="font-mono text-primary font-semibold break-all">
+                                      short.link/{result.shortCode}
+                                    </p>
+                                  ) : (
+                                    <p className="text-destructive font-medium">
+                                      {result.error || 'Failed to shorten'}
+                                    </p>
+                                  )}
+                                  <p className="text-sm text-muted-foreground truncate mt-1">
+                                    {result.originalUrl}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                            {result.shortUrl && (
+                              <div className="flex gap-2 flex-shrink-0">
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => handleCopy(result.shortUrl!)}
+                                  className="gap-1"
+                                >
+                                  <Copy className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => window.location.href = `/api/qrcode/${result.shortCode}`}
+                                  className="gap-1"
+                                >
+                                  <Download className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            )}
+                          </div>
+                        </motion.div>
+                      ))}
+                    </AnimatePresence>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
           )}
-        </div>
+        </motion.div>
       </main>
     </div>
   );

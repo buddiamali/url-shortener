@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Link } from "wouter";
+import { motion } from "framer-motion";
 import Header from "@/components/Header";
 import URLShortenerForm from "@/components/URLShortenerForm";
 import ShortenedURLDisplay from "@/components/ShortenedURLDisplay";
@@ -8,7 +8,8 @@ import RecentURLsList, { type ShortenedURL } from "@/components/RecentURLsList";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
-import { LogIn } from "lucide-react";
+import { LogIn, Link2, Zap, Shield, BarChart3, Sparkles } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 
 interface ShortenResponse {
   shortCode: string;
@@ -89,62 +90,164 @@ export default function Landing() {
     shortenMutation.mutate({ originalUrl: url, customSlug });
   };
 
+  const features = [
+    {
+      icon: Zap,
+      title: "Lightning Fast",
+      description: "Shorten URLs instantly without any delay"
+    },
+    {
+      icon: Shield,
+      title: "Secure & Reliable",
+      description: "Your links are safe and work forever"
+    },
+    {
+      icon: BarChart3,
+      title: "Track Clicks",
+      description: "Sign in to monitor link performance"
+    }
+  ];
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
       <Header>
         <Button
           onClick={() => window.location.href = '/api/login'}
           variant="outline"
           data-testid="button-login"
+          className="gap-2"
         >
-          <LogIn className="h-4 w-4 mr-2" />
+          <LogIn className="h-4 w-4" />
           Log In
         </Button>
       </Header>
       
-      <main className="container mx-auto px-4 py-12 max-w-2xl">
-        <div className="space-y-8">
-          <div className="text-center space-y-3">
-            <h2 className="text-3xl font-semibold" data-testid="heading-main">Shorten Your Links Instantly</h2>
-            <p className="text-muted-foreground">
-              Paste your long URL and get a short link in seconds. No sign-up required.
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Want to manage your links?{" "}
-              <button
-                onClick={() => window.location.href = '/api/login'}
-                className="text-primary hover:underline"
-                data-testid="link-signup"
-              >
-                Sign up or log in
-              </button>
-            </p>
-          </div>
+      <main className="container mx-auto px-4 py-16 max-w-6xl">
+        {/* Hero Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="text-center space-y-6 mb-16"
+        >
+          <motion.div
+            initial={{ scale: 0.9 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium mb-4"
+          >
+            <Sparkles className="h-4 w-4" />
+            Free URL Shortener
+          </motion.div>
+          
+          <h1 className="text-5xl md:text-6xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent" data-testid="heading-main">
+            Shorten Links,
+            <br />
+            <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+              Share Anywhere
+            </span>
+          </h1>
+          
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+            Transform long, unwieldy URLs into short, shareable links in seconds.
+            No sign-up required to get started.
+          </p>
+        </motion.div>
 
-          <URLShortenerForm 
-            onShorten={handleShorten} 
-            isLoading={shortenMutation.isPending} 
-          />
+        {/* URL Shortener Form */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="max-w-4xl mx-auto mb-12"
+        >
+          <Card className="border-2 shadow-2xl bg-card/50 backdrop-blur-sm">
+            <CardContent className="p-8">
+              <URLShortenerForm 
+                onShorten={handleShorten} 
+                isLoading={shortenMutation.isPending}
+              />
+              
+              {currentShortened && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.3 }}
+                  className="mt-6"
+                >
+                  <ShortenedURLDisplay 
+                    shortUrl={currentShortened.shortUrl}
+                    originalUrl={currentShortened.originalUrl}
+                    shortCode={currentShortened.shortCode}
+                  />
+                </motion.div>
+              )}
+            </CardContent>
+          </Card>
+        </motion.div>
 
-          {currentShortened && (
-            <ShortenedURLDisplay 
-              shortUrl={currentShortened.shortUrl}
-              originalUrl={currentShortened.originalUrl}
-              shortCode={currentShortened.shortCode}
-            />
-          )}
+        {/* Features Grid */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+          className="grid md:grid-cols-3 gap-6 mb-12"
+        >
+          {features.map((feature, index) => (
+            <motion.div
+              key={feature.title}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.4 + index * 0.1 }}
+            >
+              <Card className="hover-elevate h-full border-border/50">
+                <CardContent className="p-6 flex flex-col items-center text-center space-y-3">
+                  <div className="p-3 bg-primary/10 rounded-full">
+                    <feature.icon className="h-6 w-6 text-primary" />
+                  </div>
+                  <h3 className="font-semibold text-lg">{feature.title}</h3>
+                  <p className="text-sm text-muted-foreground">{feature.description}</p>
+                </CardContent>
+              </Card>
+            </motion.div>
+          ))}
+        </motion.div>
 
-          {recentUrls.length > 0 && (
+        {/* CTA Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.7 }}
+          className="text-center bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 rounded-2xl p-8 mb-12"
+        >
+          <Link2 className="h-12 w-12 text-primary mx-auto mb-4" />
+          <h3 className="text-2xl font-semibold mb-3">Want more control?</h3>
+          <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
+            Sign up to manage all your links in one place, track clicks, edit aliases, and more.
+          </p>
+          <Button
+            size="lg"
+            onClick={() => window.location.href = '/api/login'}
+            className="gap-2"
+            data-testid="link-signup"
+          >
+            <LogIn className="h-5 w-5" />
+            Get Started for Free
+          </Button>
+        </motion.div>
+
+        {/* Recent URLs */}
+        {recentUrls.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.8 }}
+            className="max-w-4xl mx-auto"
+          >
             <RecentURLsList urls={recentUrls} />
-          )}
-        </div>
+          </motion.div>
+        )}
       </main>
-
-      <footer className="border-t border-border mt-16 py-8">
-        <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
-          <p>Free URL shortener • No expiration • Instant links</p>
-        </div>
-      </footer>
     </div>
   );
 }
