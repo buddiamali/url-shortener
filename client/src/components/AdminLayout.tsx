@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "./ui/button";
-import { LayoutDashboard, Users, Link2 } from "lucide-react";
+import { LayoutDashboard, Users, Link2, Settings } from "lucide-react";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -13,6 +13,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     { path: "/admin", label: "Overview", icon: LayoutDashboard },
     { path: "/admin/users", label: "Users", icon: Users },
     { path: "/admin/links", label: "Links", icon: Link2 },
+    { path: "/admin/settings", label: "Settings", icon: Settings },
   ];
 
   return (
