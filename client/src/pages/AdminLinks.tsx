@@ -1,8 +1,9 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, Link2, Trash2, MousePointerClick, Copy, Check } from "lucide-react";
+import { Loader2, Link2, Trash2, MousePointerClick, Copy, Check, LineChart } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "wouter";
 import type { Url } from "@shared/schema";
 import { formatDistanceToNow } from "date-fns";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -140,16 +141,28 @@ export default function AdminLinks() {
                           {!url.userId && <span className="text-muted-foreground">Anonymous</span>}
                         </div>
                       </div>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => setLinkToDelete(url.id)}
-                        disabled={deleteMutation.isPending}
-                        data-testid={`button-delete-${url.id}`}
-                      >
-                        <Trash2 className="w-4 h-4 mr-2" />
-                        Delete
-                      </Button>
+                      <div className="flex gap-2">
+                        <Link href={`/stats/${url.id}`}>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            data-testid={`button-stats-${url.id}`}
+                          >
+                            <LineChart className="w-4 h-4 mr-2" />
+                            Stats
+                          </Button>
+                        </Link>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => setLinkToDelete(url.id)}
+                          disabled={deleteMutation.isPending}
+                          data-testid={`button-delete-${url.id}`}
+                        >
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          Delete
+                        </Button>
+                      </div>
                     </motion.div>
                   ))}
                 </AnimatePresence>
