@@ -3,17 +3,21 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import AdminLayout from "@/components/AdminLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Settings as SettingsIcon, Save } from "lucide-react";
+import { Loader2, Settings as SettingsIcon, Save, Code2 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function AdminSettings() {
   const { toast } = useToast();
   const [adsenseEnabled, setAdsenseEnabled] = useState(false);
   const [adsensePublisherId, setAdsensePublisherId] = useState("");
+  const [headerCode, setHeaderCode] = useState("");
+  const [footerCode, setFooterCode] = useState("");
+  const [gtmCode, setGtmCode] = useState("");
 
   const { data, isLoading } = useQuery<Record<string, string>>({
     queryKey: ["/api/admin/settings"],
@@ -23,6 +27,9 @@ export default function AdminSettings() {
     if (data) {
       setAdsenseEnabled(data.adsense_enabled === "true");
       setAdsensePublisherId(data.adsense_publisher_id || "");
+      setHeaderCode(data.header_code || "");
+      setFooterCode(data.footer_code || "");
+      setGtmCode(data.gtm_code || "");
     }
   }, [data]);
 
@@ -51,6 +58,9 @@ export default function AdminSettings() {
     updateSettingsMutation.mutate({
       adsense_enabled: adsenseEnabled.toString(),
       adsense_publisher_id: adsensePublisherId,
+      header_code: headerCode,
+      footer_code: footerCode,
+      gtm_code: gtmCode,
     });
   };
 
@@ -139,39 +149,79 @@ export default function AdminSettings() {
 
         <Card className="backdrop-blur-sm bg-card/50 border-primary/10">
           <CardHeader>
-            <CardTitle>AdSense Implementation Guide</CardTitle>
+            <div className="flex items-center gap-2">
+              <Code2 className="h-5 w-5 text-primary" />
+              <CardTitle>Custom Code Injection</CardTitle>
+            </div>
             <CardDescription>
-              How to set up Google AdSense for your URL shortener
+              Add custom HTML/JavaScript code to your site header, footer, or Google Tag Manager
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-6">
             <div className="space-y-2">
-              <h3 className="font-semibold">Step 1: Create an AdSense Account</h3>
+              <Label htmlFor="header-code">Header Code</Label>
+              <Textarea
+                id="header-code"
+                placeholder="<!-- Header code will be inserted in <head> -->"
+                value={headerCode}
+                onChange={(e) => setHeaderCode(e.target.value)}
+                rows={6}
+                className="font-mono text-sm"
+                data-testid="textarea-header-code"
+              />
               <p className="text-sm text-muted-foreground">
-                Visit <a href="https://www.google.com/adsense" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">google.com/adsense</a> and sign up for a Google AdSense account.
+                Code inserted in the &lt;head&gt; section (meta tags, CSS, analytics, etc.)
               </p>
             </div>
 
             <div className="space-y-2">
-              <h3 className="font-semibold">Step 2: Get Your Publisher ID</h3>
+              <Label htmlFor="footer-code">Footer Code</Label>
+              <Textarea
+                id="footer-code"
+                placeholder="<!-- Footer code will be inserted before </body> -->"
+                value={footerCode}
+                onChange={(e) => setFooterCode(e.target.value)}
+                rows={6}
+                className="font-mono text-sm"
+                data-testid="textarea-footer-code"
+              />
               <p className="text-sm text-muted-foreground">
-                Once approved, find your Publisher ID in the AdSense dashboard. It starts with "ca-pub-" followed by numbers.
+                Code inserted before closing &lt;/body&gt; tag (scripts, chat widgets, etc.)
               </p>
             </div>
 
             <div className="space-y-2">
-              <h3 className="font-semibold">Step 3: Configure Above</h3>
+              <Label htmlFor="gtm-code">Google Tag Manager ID</Label>
+              <Input
+                id="gtm-code"
+                placeholder="GTM-XXXXXXX"
+                value={gtmCode}
+                onChange={(e) => setGtmCode(e.target.value)}
+                className="font-mono"
+                data-testid="input-gtm-code"
+              />
               <p className="text-sm text-muted-foreground">
-                Enable AdSense and paste your Publisher ID in the field above. Ads will automatically appear on your platform.
+                Your Google Tag Manager container ID (e.g., GTM-XXXXXXX)
               </p>
             </div>
 
-            <div className="space-y-2">
-              <h3 className="font-semibold">Step 4: Verify Your Site</h3>
-              <p className="text-sm text-muted-foreground">
-                Google may require you to verify site ownership. Follow the instructions in your AdSense dashboard.
-              </p>
-            </div>
+            <Button
+              onClick={handleSave}
+              disabled={updateSettingsMutation.isPending}
+              data-testid="button-save-code-settings"
+            >
+              {updateSettingsMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Save className="mr-2 h-4 w-4" />
+                  Save All Settings
+                </>
+              )}
+            </Button>
           </CardContent>
         </Card>
       </div>
