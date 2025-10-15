@@ -16,9 +16,9 @@ The application features a modern, polished design with a primary purple color s
 ### Technical Implementations
 -   **Frontend**: React, TypeScript, Tailwind CSS, shadcn/ui.
 -   **Backend**: Express.js, TypeScript, Passport.js.
--   **Authentication**: Replit Auth (OpenID Connect) supporting Google, GitHub, X, Apple, and email/password.
+-   **Authentication**: Passport.js Local Strategy with username/password authentication. Passwords are securely hashed using bcrypt (10 rounds). All API responses sanitize user objects to prevent passwordHash exposure.
 -   **Database**: PostgreSQL with Drizzle ORM.
--   **Session Storage**: PostgreSQL with connect-pg-simple.
+-   **Session Storage**: PostgreSQL with connect-pg-simple for persistent session management.
 -   **Type Safety**: Zod validation schemas for data integrity.
 
 ### Feature Specifications
@@ -33,12 +33,12 @@ The application features a modern, polished design with a primary purple color s
 
 ### System Design Choices
 -   **Data Model**:
-    -   `users`: Stores user accounts, `isAdmin` status.
-    -   `sessions`: Stores session data for authentication.
-    -   `urls`: Stores shortened URLs, original URL, `userId` (nullable), `clicks`.
+    -   `users`: Stores user accounts with username (unique), passwordHash (bcrypt), optional profile fields (email, firstName, lastName, profileImageUrl), and `isAdmin` status.
+    -   `sessions`: Stores Passport.js session data for persistent authentication across requests.
+    -   `urls`: Stores shortened URLs, original URL, `userId` (nullable for anonymous users), `clicks`.
     -   `settings`: Stores platform configuration (key-value pairs) including AdSense settings, SEO meta tags, code injection, and branding.
     -   `analytics`: Stores detailed click data (IP, geolocation, device info, browser, OS, referrer, timestamp).
--   **Authentication**: Replit Auth for secure user management, `isAuthenticated` middleware for protected routes.
+-   **Authentication**: Passport.js Local Strategy for username/password authentication. `sanitizeUser()` helper function removes passwordHash from all API responses. `isAuthenticated` middleware protects routes requiring login. Sessions stored in PostgreSQL via connect-pg-simple.
 -   **Storage**: `IStorage` interface with `DatabaseStorage` (PostgreSQL) implementation for all data operations.
 -   **API Routes**: Comprehensive RESTful API for auth, URL shortening (single/bulk), user-specific links, QR generation, admin functions, settings management, and analytics retrieval.
 -   **Redirects**: `/:shortCode` endpoint handles 301 redirects with asynchronous detailed analytics capture (IP geolocation, user-agent parsing, device detection).
@@ -49,13 +49,43 @@ The application features a modern, polished design with a primary purple color s
 -   **SEO System**: Admin settings page includes SEO tab for configuring meta description and keywords; CodeInjection component dynamically injects/updates meta tags in document head based on public settings; preserves default meta tags when custom values are not set; real-time updates when settings change.
 
 ## External Dependencies
--   **Database**: PostgreSQL (Neon-backed)
+-   **Database**: PostgreSQL (Neon-backed for development, configurable for production deployment)
 -   **ORM**: Drizzle ORM
--   **Authentication**: Replit Auth (OpenID Connect)
--   **Session Management**: connect-pg-simple (for PostgreSQL session storage)
+-   **Authentication**: Passport.js with Local Strategy for username/password authentication
+-   **Password Hashing**: bcryptjs (10 salt rounds for secure password storage)
+-   **Session Management**: express-session with connect-pg-simple for PostgreSQL session storage
 -   **Frontend UI Library**: shadcn/ui
 -   **Styling**: Tailwind CSS
 -   **Animations**: Framer Motion
 -   **QR Code Generation**: `qrcode` npm library
 -   **Advertising**: Google AdSense via `@ctrl/react-adsense`
 -   **Analytics**: `ua-parser-js` for user-agent parsing, `geoip-lite` for IP geolocation, `recharts` for data visualization
+
+## Deployment Options
+The application can be deployed to multiple hosting platforms:
+
+### Replit (Development/Testing)
+- Built-in PostgreSQL database (Neon-backed)
+- Automatic environment configuration
+- Zero-config deployment
+- Suitable for development and testing
+
+### Namecheap Shared Hosting (Production)
+- **Requirements**: Stellar Plus or Business plan ($12-15/month)
+- **Node.js Support**: Version 14-22 via Phusion Passenger
+- **PostgreSQL**: Version 10.23+ included
+- **Deployment Guide**: See `DEPLOYMENT_NAMECHEAP.md` for detailed instructions
+- **Key Steps**: 
+  1. Build frontend (`npm run build`)
+  2. Upload files via FTP/cPanel File Manager
+  3. Configure Node.js app in cPanel
+  4. Set environment variables (DATABASE_URL, SESSION_SECRET, etc.)
+  5. Run database migrations
+  6. Start application
+
+### Alternative Modern Platforms
+- **Railway.app**: Free tier, automatic PostgreSQL, Git-based deployment
+- **Render.com**: Managed databases, GitHub integration, Node.js optimized
+- **Vercel + Neon**: Separate frontend (Vercel) + database (Neon PostgreSQL)
+
+See `DEPLOYMENT_NAMECHEAP.md` for comprehensive deployment instructions and troubleshooting.
