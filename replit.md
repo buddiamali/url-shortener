@@ -9,7 +9,9 @@ I want the agent to prioritize developing features based on a clear understandin
 ## System Architecture
 
 ### UI/UX Decisions
-The application features a modern, polished design with a primary purple color scheme (262 83% 58%), subtle gradient backgrounds, and glass-morphism effects for depth. It uses Framer Motion for smooth animations and transitions, Inter font for body text, and JetBrains Mono for URLs. The design includes full dark mode support, a responsive, mobile-first layout, and accessibility considerations with proper focus states.
+The application features a modern, polished design with a primary purple color scheme (262 83% 58%), subtle gradient backgrounds, and glass-morphism effects for depth. It uses Framer Motion for smooth animations and transitions, Inter font for body text, and JetBrains Mono for URLs. The design includes full dark mode support, a responsive, mobile-first layout, and accessibility considerations with proper focus states and WCAG AA compliant contrast ratios.
+
+**Landing Page Design**: Enhanced with larger typography (text-5xl/text-7xl hero), decorative gradient backgrounds, improved visual hierarchy, glass-morphic cards with backdrop blur effects, gradient icon backgrounds on feature cards with hover transitions, and a prominent CTA section with layered gradients and shadow effects. All elements maintain accessibility standards and responsive design principles.
 
 ### Technical Implementations
 -   **Frontend**: React, TypeScript, Tailwind CSS, shadcn/ui.
