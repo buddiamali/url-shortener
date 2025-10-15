@@ -16,6 +16,17 @@ export interface IStorage {
   updateUrl(id: string, updates: Partial<Url>): Promise<Url>;
   deleteUrl(id: string): Promise<void>;
   incrementClicks(shortCode: string): Promise<void>;
+  
+  // Admin operations
+  getAllUsers(): Promise<User[]>;
+  updateUserAdminStatus(userId: string, isAdmin: boolean): Promise<User>;
+  getAdminStats(): Promise<{
+    totalUsers: number;
+    totalUrls: number;
+    totalClicks: number;
+    recentUsers: User[];
+    recentUrls: Url[];
+  }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -94,6 +105,63 @@ export class DatabaseStorage implements IStorage {
       .update(urls)
       .set({ clicks: sql`${urls.clicks} + 1` })
       .where(eq(urls.shortCode, shortCode));
+  }
+
+  // Admin operations
+  async getAllUsers(): Promise<User[]> {
+    return await db
+      .select()
+      .from(users)
+      .orderBy(desc(users.createdAt));
+  }
+
+  async updateUserAdminStatus(userId: string, isAdmin: boolean): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ isAdmin: isAdmin ? 1 : 0 })
+      .where(eq(users.id, userId))
+      .returning();
+    return user;
+  }
+
+  async getAdminStats(): Promise<{
+    totalUsers: number;
+    totalUrls: number;
+    totalClicks: number;
+    recentUsers: User[];
+    recentUrls: Url[];
+  }> {
+    const [userCount] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(users);
+
+    const [urlCount] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(urls);
+
+    const [clickSum] = await db
+      .select({ sum: sql<number>`coalesce(sum(${urls.clicks}), 0)::int` })
+      .from(urls);
+
+    const recentUsers = await db
+      .select()
+      .from(users)
+      .orderBy(desc(users.createdAt))
+      .limit(5);
+
+    const recentUrls = await db
+      .select()
+      .from(urls)
+      .orderBy(desc(urls.createdAt))
+      .limit(10);
+
+    return {
+      totalUsers: userCount.count,
+      totalUrls: urlCount.count,
+      totalClicks: clickSum.sum,
+      recentUsers,
+      recentUrls,
+    };
   }
 }
 

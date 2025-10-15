@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { isAdmin } from "./adminMiddleware";
 import { nanoid } from "nanoid";
 import { insertUrlSchema } from "@shared/schema";
 import { z } from "zod";
@@ -312,6 +313,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error generating QR code:", error);
       return res.status(500).json({ error: "Failed to generate QR code" });
+    }
+  });
+
+  // Admin routes - require admin access
+  app.get("/api/admin/stats", isAdmin, async (req, res) => {
+    try {
+      const stats = await storage.getAdminStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching admin stats:", error);
+      res.status(500).json({ error: "Failed to fetch admin stats" });
+    }
+  });
+
+  app.get("/api/admin/users", isAdmin, async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      res.json(users);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ error: "Failed to fetch users" });
+    }
+  });
+
+  app.get("/api/admin/urls", isAdmin, async (req, res) => {
+    try {
+      const urls = await storage.getAllUrls();
+      res.json(urls);
+    } catch (error) {
+      console.error("Error fetching URLs:", error);
+      res.status(500).json({ error: "Failed to fetch URLs" });
+    }
+  });
+
+  app.patch("/api/admin/users/:userId/admin", isAdmin, async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const { isAdmin: makeAdmin } = req.body;
+
+      if (typeof makeAdmin !== "boolean") {
+        return res.status(400).json({ error: "isAdmin must be a boolean" });
+      }
+
+      const user = await storage.updateUserAdminStatus(userId, makeAdmin);
+      res.json(user);
+    } catch (error) {
+      console.error("Error updating user admin status:", error);
+      res.status(500).json({ error: "Failed to update user admin status" });
+    }
+  });
+
+  app.delete("/api/admin/urls/:urlId", isAdmin, async (req, res) => {
+    try {
+      const { urlId } = req.params;
+      await storage.deleteUrl(urlId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting URL:", error);
+      res.status(500).json({ error: "Failed to delete URL" });
     }
   });
 
