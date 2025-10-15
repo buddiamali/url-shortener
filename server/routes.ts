@@ -7,7 +7,7 @@ import { nanoid } from "nanoid";
 import { insertUrlSchema } from "@shared/schema";
 import { z } from "zod";
 import QRCode from "qrcode";
-import UAParser from "ua-parser-js";
+import { UAParser } from "ua-parser-js";
 import geoip from "geoip-lite";
 
 export async function registerRoutes(app: Express): Promise<Server> {
