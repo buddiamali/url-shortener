@@ -7,6 +7,8 @@ import { nanoid } from "nanoid";
 import { insertUrlSchema } from "@shared/schema";
 import { z } from "zod";
 import QRCode from "qrcode";
+import UAParser from "ua-parser-js";
+import geoip from "geoip-lite";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication
@@ -447,10 +449,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).send("Short URL not found");
       }
 
-      // Track click asynchronously (don't wait for it)
-      storage.incrementClicks(shortCode).catch(err => {
-        console.error("Error tracking click:", err);
-      });
+      // Capture detailed analytics asynchronously (don't wait for it)
+      (async () => {
+        try {
+          // Get IP address
+          const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0] || 
+                     (req.headers['x-real-ip'] as string) || 
+                     req.socket.remoteAddress || 
+                     '';
+
+          // Get geolocation from IP
+          const geo = geoip.lookup(ip);
+          
+          // Parse user agent
+          const parser = new UAParser(req.headers['user-agent']);
+          const uaResult = parser.getResult();
+          
+          // Get referrer
+          const referrer = req.headers['referer'] || req.headers['referrer'];
+
+          // Store analytics
+          await storage.createAnalytics({
+            urlId: url.id,
+            ip,
+            country: geo?.country || null,
+            city: geo?.city || null,
+            latitude: geo?.ll?.[0]?.toString() || null,
+            longitude: geo?.ll?.[1]?.toString() || null,
+            referrer: referrer || null,
+            userAgent: req.headers['user-agent'] || null,
+            browser: uaResult.browser.name || null,
+            browserVersion: uaResult.browser.version || null,
+            os: uaResult.os.name || null,
+            osVersion: uaResult.os.version || null,
+            deviceType: uaResult.device.type || 'desktop',
+            deviceVendor: uaResult.device.vendor || null,
+            deviceModel: uaResult.device.model || null,
+          });
+
+          // Also increment the simple click counter
+          await storage.incrementClicks(shortCode);
+        } catch (err) {
+          console.error("Error tracking analytics:", err);
+        }
+      })();
 
       return res.redirect(301, url.originalUrl);
     } catch (error) {
