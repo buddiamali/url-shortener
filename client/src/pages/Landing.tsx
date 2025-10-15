@@ -158,9 +158,9 @@ export default function Landing() {
               </span>
             </h1>
             
-            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            <p className="text-lg md:text-xl text-foreground/75 max-w-2xl mx-auto leading-relaxed">
               Transform long, unwieldy URLs into short, shareable links in seconds.
-              <span className="block mt-2 font-medium text-foreground/80">No sign-up required to get started.</span>
+              <span className="block mt-2 font-medium text-foreground/90">No sign-up required to get started.</span>
             </p>
           </motion.div>
 
