@@ -27,6 +27,7 @@ function Router() {
         <>
           <Route path="/" component={Landing} />
           <Route path="/bulk" component={Bulk} />
+          {!isLoading && <Route component={NotFound} />}
         </>
       ) : (
         <>
@@ -41,9 +42,9 @@ function Router() {
               <Route path="/admin/settings" component={AdminSettings} />
             </>
           )}
+          <Route component={NotFound} />
         </>
       )}
-      <Route component={NotFound} />
     </Switch>
   );
 }
