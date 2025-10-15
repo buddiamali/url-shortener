@@ -8,10 +8,13 @@ import { AdSenseProvider } from "@/contexts/AdSenseContext";
 import Landing from "@/pages/Landing";
 import Home from "@/pages/Home";
 import Bulk from "@/pages/Bulk";
+import AdminDashboard from "@/pages/AdminDashboard";
+import AdminUsers from "@/pages/AdminUsers";
+import AdminLinks from "@/pages/AdminLinks";
 import NotFound from "@/pages/not-found";
 
 function Router() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, isAdmin } = useAuth();
 
   return (
     <Switch>
@@ -24,6 +27,13 @@ function Router() {
         <>
           <Route path="/" component={Home} />
           <Route path="/bulk" component={Bulk} />
+          {isAdmin && (
+            <>
+              <Route path="/admin" component={AdminDashboard} />
+              <Route path="/admin/users" component={AdminUsers} />
+              <Route path="/admin/links" component={AdminLinks} />
+            </>
+          )}
         </>
       )}
       <Route component={NotFound} />
