@@ -1,63 +1,116 @@
-# URL Shortener
+# URL Shortener with User Authentication
 
-A clean, responsive web application that allows users to paste long URLs and get shortened versions instantly. No sign-up required.
+A comprehensive URL shortener web application with user authentication, personal dashboards, and bulk shortening capabilities. Supports both anonymous and logged-in users.
 
 ## Overview
 
 This is a full-stack JavaScript URL shortener built with:
 - **Frontend**: React, TypeScript, Tailwind CSS, shadcn/ui
-- **Backend**: Express.js, TypeScript
+- **Backend**: Express.js, TypeScript, Passport.js
+- **Authentication**: Replit Auth (OpenID Connect) - supports Google, GitHub, email/password
 - **Database**: PostgreSQL (Neon-backed) with Drizzle ORM
-- **Storage**: Database persistence with unique constraint validation
+- **Session Storage**: PostgreSQL with connect-pg-simple
 
 ## Features
 
-- ✅ Instant URL shortening with auto-generated unique short codes
-- ✅ **Custom URL slugs** - Create personalized short links (e.g., short.link/my-link)
-- ✅ **QR code generation** - Download QR codes for any shortened URL
-- ✅ Permanent shortened links that never expire (stored in database)
+### Anonymous Users
+- ✅ Instant URL shortening without sign-up
+- ✅ Custom URL slugs (e.g., short.link/my-link)
+- ✅ QR code generation and download
+- ✅ Session-based recent URLs list
+- ✅ Bulk URL shortening (up to 50 URLs at once)
+
+### Authenticated Users
+- ✅ **User Dashboard** - View all your shortened links with statistics
+- ✅ **Link Management** - Edit aliases, delete links
+- ✅ **Click Tracking** - See how many times each link has been clicked
+- ✅ **Persistent Links** - All your links associated with your account
+- ✅ **Bulk Shortening** - Create multiple short links at once
+- ✅ **Automatic Login** - Google, GitHub, X (Twitter), Apple, or email/password
+
+### General Features
+- ✅ Permanent shortened links that never expire
 - ✅ One-click copy functionality with visual feedback
-- ✅ Display of recently shortened URLs in current session
-- ✅ Proper 301 redirects to original URLs
+- ✅ 301 permanent redirects for SEO
 - ✅ Clean, responsive design with dark mode support
 - ✅ URL and slug validation with error handling
-- ✅ Duplicate slug detection with user-friendly error messages
+- ✅ Duplicate slug detection with user-friendly messages
 
 ## Architecture
 
 ### Data Model (`shared/schema.ts`)
-- **urls table**: PostgreSQL table with Drizzle ORM
+- **users table**: User accounts (required for Replit Auth)
+  - `id` (varchar, UUID): Primary key
+  - `email` (varchar, unique): User email
+  - `firstName`, `lastName`, `profileImageUrl` (varchar): User profile data
+  - `createdAt`, `updatedAt` (timestamp): Timestamps
+
+- **sessions table**: Session storage (required for Replit Auth)
+  - `sid` (varchar): Session ID (primary key)
+  - `sess` (jsonb): Session data
+  - `expire` (timestamp): Expiration time
+
+- **urls table**: Shortened URLs
   - `id` (varchar, UUID): Primary key
   - `shortCode` (varchar, 20 chars, unique): The short code or custom slug
   - `originalUrl` (text): The original long URL
+  - `userId` (varchar, nullable): Associated user ID (null for anonymous)
+  - `clicks` (integer, default 0): Click count for statistics
   - `createdAt` (timestamp): Creation timestamp
+
 - Type-safe with Zod validation schemas
+
+### Authentication (`server/replitAuth.ts`)
+- **Replit Auth (OpenID Connect)**: Handles user authentication
+  - Supports Google, GitHub, X (Twitter), Apple, email/password
+  - Session management with PostgreSQL storage
+  - Token refresh and expiration handling
+  - `isAuthenticated` middleware for protected routes
 
 ### Storage (`server/storage.ts`)
 - **IStorage interface**: Defines storage operations
 - **DatabaseStorage**: PostgreSQL implementation with:
-  - URL creation with unique short code generation or custom slug
-  - Short code lookup for redirects (using database unique index)
-  - Recent URLs retrieval (sorted by creation date)
+  - User operations: `getUser`, `upsertUser`
+  - URL operations: `createUrl`, `getUrlByShortCode`, `getUserUrls`
+  - Link management: `updateUrl`, `deleteUrl`
+  - Analytics: `incrementClicks` for tracking
 
 ### API Routes (`server/routes.ts`)
-- **POST /api/shorten**: Creates shortened URL
+- **Auth Routes**
+  - `/api/login`: Initiates Replit Auth login flow
+  - `/api/logout`: Logs out and clears session
+  - `/api/callback`: OAuth callback handler
+  - `/api/auth/user`: Returns current user (protected)
+
+- **POST /api/shorten**: Creates shortened URL (supports anonymous & logged-in)
   - Request body: `{ originalUrl: string, customSlug?: string }`
-  - Validates URL format
-  - Validates custom slug (3-20 chars, alphanumeric + hyphens/underscores)
-  - Checks for duplicate slugs (returns 409 if taken)
-  - Checks for duplicate URLs (returns existing for auto-generated codes)
-  - Generates unique 6-character short code using nanoid if no custom slug
+  - Associates URL with userId if authenticated
+  - Validates URL format and custom slug
   - Returns: `{ shortCode, shortUrl, originalUrl }`
+
+- **POST /api/bulk-shorten**: Bulk URL shortening (max 50)
+  - Request body: `{ urls: string[] }`
+  - Creates multiple shortened URLs at once
+  - Returns: `{ results: Array<{shortCode, shortUrl, originalUrl} | {originalUrl, error}> }`
+
+- **GET /api/my-urls**: Get user's URLs (protected)
+  - Returns all URLs owned by authenticated user with stats
+
+- **PATCH /api/urls/:id**: Update URL alias (protected)
+  - Request body: `{ shortCode: string }`
+  - Validates ownership before allowing edit
+  - Returns updated URL
+
+- **DELETE /api/urls/:id**: Delete URL (protected)
+  - Validates ownership before deletion
   
 - **GET /api/qrcode/:shortCode**: Generates QR code
   - Returns PNG image (300x300px) with download headers
-  - Returns 404 if short code not found
-  - Uses `qrcode` library for generation
   
 - **GET /:shortCode**: Redirects to original URL
+  - Tracks clicks asynchronously
   - Returns 301 permanent redirect
-  - Returns 404 if short code not found
+  - Skips Vite dev server paths (@, _, ., src, etc.)
 
 ### Frontend Components
 
