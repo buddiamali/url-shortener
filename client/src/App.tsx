@@ -9,6 +9,7 @@ import AdSenseScript from "@/components/AdSenseScript";
 import Landing from "@/pages/Landing";
 import Home from "@/pages/Home";
 import Bulk from "@/pages/Bulk";
+import LinkStats from "@/pages/LinkStats";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AdminUsers from "@/pages/AdminUsers";
 import AdminLinks from "@/pages/AdminLinks";
@@ -29,6 +30,7 @@ function Router() {
         <>
           <Route path="/" component={Home} />
           <Route path="/bulk" component={Bulk} />
+          <Route path="/stats/:urlId" component={LinkStats} />
           {isAdmin && (
             <>
               <Route path="/admin" component={AdminDashboard} />
